@@ -6,7 +6,18 @@ export interface WorkItem {
   company: string;
   service: string;
   images: string[];
+  video?: string;
 }
+
+// Ask Cloudinary for a compressed frame (.jpg) from a video URL.
+// /video/upload/ -> /video/upload/so_auto/  +  .mp4 -> .jpg
+export const getVideoThumbnail = (videoUrl: string) => {
+  if (!videoUrl) return "";
+  if (!videoUrl.includes("/video/upload/")) return "";
+  return videoUrl
+    .replace("/video/upload/", "/video/upload/so_auto/")
+    .replace(/\.(mp4|webm|mov|avi|mkv|m4v)$/i, ".jpg");
+};
 
 interface WorkModalProps {
   work: WorkItem | null;
@@ -24,12 +35,13 @@ const WorkModal = ({ work, initialIndex = 0, onClose }: WorkModalProps) => {
 
   useEffect(() => {
     if (!work) return;
+    const totalMedia = work.images.length + (work.video ? 1 : 0);
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
       if (e.key === "ArrowLeft")
         setActiveImageIndex((i) => Math.max(0, i - 1));
       if (e.key === "ArrowRight")
-        setActiveImageIndex((i) => Math.min(work.images.length - 1, i + 1));
+        setActiveImageIndex((i) => Math.min(totalMedia - 1, i + 1));
     };
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
@@ -37,9 +49,15 @@ const WorkModal = ({ work, initialIndex = 0, onClose }: WorkModalProps) => {
 
   if (!work) return null;
 
+  const media: { type: "video" | "image"; src: string }[] = [
+    ...(work.video ? [{ type: "video" as const, src: work.video }] : []),
+    ...work.images.map((src) => ({ type: "image" as const, src })),
+  ];
+  const activeMedia = media[activeImageIndex];
+
   const goPrev = () => setActiveImageIndex((i) => Math.max(0, i - 1));
   const goNext = () =>
-    setActiveImageIndex((i) => Math.min(work.images.length - 1, i + 1));
+    setActiveImageIndex((i) => Math.min(media.length - 1, i + 1));
 
   return createPortal(
     <div className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 md:p-8">
@@ -60,14 +78,24 @@ const WorkModal = ({ work, initialIndex = 0, onClose }: WorkModalProps) => {
 
         {/* Modal Content */}
         <div className="p-6 overflow-y-auto space-y-6">
-          {/* Featured Image with Arrow Navigation */}
+          {/* Featured Media with Arrow Navigation */}
           <div className="relative w-full h-80 md:h-[400px] rounded-2xl overflow-hidden bg-zinc-950 group">
-            <img
-              src={work.images[activeImageIndex]}
-              alt="Selected Work"
-              className="w-full h-full object-contain"
-            />
-
+            {activeMedia?.type === "video" ? (
+              <video
+                key={activeMedia.src}
+                src={activeMedia.src}
+                controls
+                autoPlay
+                playsInline
+                className="w-full h-full object-contain"
+              />
+            ) : (
+              <img
+                src={activeMedia?.src}
+                alt="Selected Work"
+                className="w-full h-full object-contain"
+              />
+            )}
             {/* Left Arrow */}
             <button
               onClick={goPrev}
@@ -90,7 +118,7 @@ const WorkModal = ({ work, initialIndex = 0, onClose }: WorkModalProps) => {
             {/* Right Arrow */}
             <button
               onClick={goNext}
-              disabled={activeImageIndex === work.images.length - 1}
+              disabled={activeImageIndex === media.length - 1}
               aria-label="Next image"
               className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 md:w-10 md:h-10 rounded-full bg-black/50 hover:bg-black/80 text-white flex items-center justify-center backdrop-blur-sm transition-all duration-200 opacity-100 md:opacity-0 md:group-hover:opacity-100 disabled:opacity-0 disabled:pointer-events-none"
             >
@@ -106,33 +134,63 @@ const WorkModal = ({ work, initialIndex = 0, onClose }: WorkModalProps) => {
               </svg>
             </button>
 
-            {/* Image Counter */}
+            {/* Media Counter */}
             <div className="absolute bottom-3 right-4 bg-black/50 backdrop-blur-sm text-white text-xs font-medium px-3 py-1 rounded-full">
-              {activeImageIndex + 1} / {work.images.length}
+              {activeImageIndex + 1} / {media.length}
             </div>
           </div>
 
           {/* Thumbnails Grid */}
           <div>
             <h4 className="text-sm font-semibold text-zinc-400 mb-3 uppercase tracking-wider">
-              All Images ({work.images.length})
+              All Media ({media.length})
             </h4>
             <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3">
-              {work.images.map((img, idx) => (
+              {media.map((item, idx) => (
                 <button
                   key={idx}
                   onClick={() => setActiveImageIndex(idx)}
                   className={`relative aspect-square rounded-xl overflow-hidden border-2 transition-all ${
                     activeImageIndex === idx
-                      ? "border-[#10B981] scale-95"
+                      ? "border-[#3B82F6] scale-95"
                       : "border-transparent opacity-70 hover:opacity-100"
                   }`}
                 >
-                  <img
-                    src={img}
-                    alt={`Thumbnail ${idx + 1}`}
-                    className="w-full h-full object-cover"
-                  />
+                  {item.type === "video" ? (
+                    <>
+                      {getVideoThumbnail(item.src) ? (
+                        <img
+                          src={getVideoThumbnail(item.src)}
+                          alt="Video thumbnail"
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <video
+                          src={item.src}
+                          muted
+                          playsInline
+                          preload="metadata"
+                          className="w-full h-full object-cover"
+                        />
+                      )}
+                      <span className="absolute inset-0 flex items-center justify-center bg-black/35">
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          viewBox="0 0 24 24"
+                          fill="currentColor"
+                          className="w-6 h-6 text-white drop-shadow"
+                        >
+                          <path d="M8 5v14l11-7z" />
+                        </svg>
+                      </span>
+                    </>
+                  ) : (
+                    <img
+                      src={item.src}
+                      alt={`Thumbnail ${idx + 1}`}
+                      className="w-full h-full object-cover"
+                    />
+                  )}
                 </button>
               ))}
             </div>

@@ -1,7 +1,7 @@
 import React from "react";
-import Navbar from "../components/Navbar";
+import Navbar from "../../components/Navbar";
 import Cta from "./Home/Cta";
-import Footer from "../components/Footer";
+import Footer from "../../components/Footer";
 
 const Appointment: React.FC = () => {
   return (

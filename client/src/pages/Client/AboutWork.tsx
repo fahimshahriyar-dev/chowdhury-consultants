@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { gsap } from "gsap";
-import Navbar from "../components/Navbar";
+import Navbar from "../../components/Navbar";
 import AboutContent from "./Home/HomeAbout";
 import WorkShowcase from "./Home/HomeWork";
 

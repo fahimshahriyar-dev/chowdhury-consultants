@@ -30,7 +30,7 @@ const Navbar = ({}: NavbarProps) => {
                 ? path === "/profile"
                 : false;
     return isActive
-      ? "text-xs sm:text-sm font-semibold text-black transition-colors uppercase tracking-wider cursor-pointer"
+      ? "text-xs sm:text-sm font-semibold text-[#2563EB] transition-colors uppercase tracking-wider cursor-pointer"
       : "text-xs sm:text-sm font-semibold text-black/60 hover:text-black transition-colors uppercase tracking-wider cursor-pointer";
   };
 
@@ -50,7 +50,7 @@ const Navbar = ({}: NavbarProps) => {
                 ? path === "/profile"
                 : false;
     return isActive
-      ? "text-base font-semibold text-black transition-colors uppercase tracking-wider cursor-pointer text-left w-full py-2.5 px-4 rounded-xl bg-black/10"
+      ? "text-base font-semibold text-[#2563EB] transition-colors uppercase tracking-wider cursor-pointer text-left w-full py-2.5 px-4 rounded-xl bg-[#2563EB]/10"
       : "text-base font-semibold text-black/70 hover:text-black hover:bg-black/5 transition-colors uppercase tracking-wider cursor-pointer text-left w-full py-2.5 px-4 rounded-xl";
   };
 
@@ -147,7 +147,7 @@ const Navbar = ({}: NavbarProps) => {
       <div className="flex items-center z-10">
         <button
           onClick={() => navigate("/appointment")}
-          className="bg-black text-white rounded-full px-5 py-2 text-xs sm:text-sm font-semibold hover:bg-zinc-800 transition-all duration-200 cursor-pointer shadow-sm"
+          className="bg-gradient-to-br from-white via-blue-100 to-blue-300 text-black border border-blue-200/60 rounded-full px-5 py-2 text-xs sm:text-sm font-semibold hover:via-blue-200 hover:to-blue-400 transition-all duration-200 cursor-pointer shadow-sm"
         >
           Appointment
         </button>

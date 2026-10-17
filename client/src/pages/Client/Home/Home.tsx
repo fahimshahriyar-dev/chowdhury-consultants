@@ -1,44 +1,45 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
-import Navbar from "../../components/Navbar";
-import Footer from "../../components/Footer";
-import Preloader from "../../components/Preloader";
+import { useLocation } from "react-router-dom";
+import { gsap } from "gsap";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import Preloader from "@/components/Preloader";
+import { apiRequest } from "@/utils/api";
 import Hero from "./Hero";
 import About from "./HomeAbout";
 import HomeWork from "./HomeWork";
 import HomeService from "./HomeService";
 import HomeCompanies from "./HomeCompanies";
 import Cta from "./Cta";
-import { gsap } from "gsap";
 
-interface HomeProps {
-  isAdminMode?: boolean;
+interface HeroContent {
+  title: string;
+  subtitle: string;
 }
 
-export interface HomepageContent {
-  hero: {
-    title: string;
-    subtitle: string;
-    videoUrl?: string;
-  };
-}
-
-const DEFAULT_CONTENT: HomepageContent = {
-  hero: {
-    title: "Premier Corporate, Tax & Legal Advisory in Bangladesh",
-    subtitle:
-      "Trusted tax assessment, VAT compliance, corporate law, and RJSC advisory for leading multinationals and enterprises.",
-    videoUrl: "https://www.youtube.com/watch?v=bSl7z00Hnug",
-  },
+const DEFAULT_HERO: HeroContent = {
+  title: "Premier Corporate, Tax & Legal Advisory in Bangladesh",
+  subtitle:
+    "Trusted tax assessment, VAT compliance, corporate law, and RJSC advisory for leading multinationals and enterprises.",
 };
 
-const Home = ({ isAdminMode = false }: HomeProps) => {
-  const [activeSection, setActiveSection] = useState<
-    "hero" | "about" | "work" | "service" | "companies" | "cta"
-  >("hero");
-  const [content, setContent] = useState<HomepageContent | null>(null);
+type Section = "hero" | "about" | "work" | "service" | "companies" | "cta";
+
+// The intro preloader should play only on a full page load (reload / fresh
+// visit), not when the user routes back to the home page from another page.
+// Module state survives client-side navigation but resets on reload.
+let hasPlayedPreloader = false;
+
+const Home = () => {
+  const [showPreloader] = useState(() => {
+    if (hasPlayedPreloader) return false;
+    hasPlayedPreloader = true;
+    return true;
+  });
+  const [activeSection, setActiveSection] = useState<Section>("hero");
+  const [hero, setHero] = useState<HeroContent>(DEFAULT_HERO);
   const [loading, setLoading] = useState(true);
-  const [heroEntranceActive, setHeroEntranceActive] = useState(false);
+  const [heroEntranceActive, setHeroEntranceActive] = useState(!showPreloader);
 
   const handlePreloaderSlideUp = useCallback(() => {
     setHeroEntranceActive(true);
@@ -53,76 +54,28 @@ const Home = ({ isAdminMode = false }: HomeProps) => {
   const ctaRef = useRef<HTMLDivElement>(null);
 
   const location = useLocation();
-  const navigate = useNavigate();
-
-  // Validate admin token if in admin mode
-  useEffect(() => {
-    if (isAdminMode) {
-      const token = localStorage.getItem("adminToken");
-      if (!token) {
-        navigate("/admin/signin");
-      }
-    }
-  }, [isAdminMode, navigate]);
-
-  // Fetch dynamic content
-  const fetchContent = async () => {
-    try {
-      const response = await fetch("http://localhost:5000/api/content");
-      if (!response.ok) {
-        throw new Error("Failed to load website content");
-      }
-      const data = await response.json();
-      setContent(data);
-    } catch (err: any) {
-      console.warn(
-        "Backend server not available, using default static content:",
-        err.message,
-      );
-      setContent(DEFAULT_CONTENT);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   useEffect(() => {
-    fetchContent();
+    let cancelled = false;
+    const fetchHero = async () => {
+      try {
+        const data = await apiRequest("/hero");
+        if (cancelled) return;
+        setHero({
+          title: data?.title || DEFAULT_HERO.title,
+          subtitle: data?.subtitle || DEFAULT_HERO.subtitle,
+        });
+      } catch {
+        if (!cancelled) setHero(DEFAULT_HERO);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+    fetchHero();
+    return () => {
+      cancelled = true;
+    };
   }, []);
-
-  const handleUpdateHero = async (
-    title: string,
-    subtitle: string,
-    videoUrl?: string,
-  ) => {
-    const token = localStorage.getItem("adminToken");
-    try {
-      const response = await fetch("http://localhost:5000/api/content/hero", {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ title, subtitle, videoUrl }),
-      });
-      if (!response.ok) {
-        if (response.status === 401) {
-          localStorage.removeItem("adminToken");
-          navigate("/admin/signin");
-          return;
-        }
-        throw new Error("Failed to update hero");
-      }
-      const updated = await response.json();
-      setContent(updated);
-    } catch (err: any) {
-      alert(err.message);
-    }
-  };
-
-  const handleLogout = () => {
-    localStorage.removeItem("adminToken");
-    navigate("/");
-  };
 
   const transitionToAbout = () => {
     if (isAnimatingRef.current || activeSection === "about") return;
@@ -372,7 +325,6 @@ const Home = ({ isAdminMode = false }: HomeProps) => {
       return el.scrollHeight - el.scrollTop - el.clientHeight <= 5;
     };
 
-    // Read the inner scrollable box inside HomeService (data-service-box)
     const getServiceBox = (): HTMLElement | null =>
       (serviceRef.current?.querySelector(
         "[data-service-box]",
@@ -392,13 +344,10 @@ const Home = ({ isAdminMode = false }: HomeProps) => {
 
     const handleWheel = (e: WheelEvent) => {
       if (isAnimatingRef.current) {
-        // Block native scroll while a GSAP transition/tween owns scrollTop,
-        // otherwise the browser's native scroll and the tween fight and blink.
         e.preventDefault();
         return;
       }
 
-      // Let HomeService handle its own wheel events when hovering the service box
       if (activeSection === "service") {
         const target = e.target as HTMLElement;
         if (target.closest("[data-service-box-container]")) return;
@@ -416,15 +365,12 @@ const Home = ({ isAdminMode = false }: HomeProps) => {
             e.preventDefault();
             transitionToService();
           }
-          // else: let native scroll continue inside work
         } else if (activeSection === "service") {
           e.preventDefault();
           transitionToCompanies();
         } else if (activeSection === "companies") {
           e.preventDefault();
           transitionToCta();
-        } else if (activeSection === "cta") {
-          // let native scroll handle footer viewing naturally inside cta
         }
       } else if (e.deltaY < -15) {
         if (activeSection === "about") {
@@ -477,8 +423,6 @@ const Home = ({ isAdminMode = false }: HomeProps) => {
           transitionToCompanies();
         } else if (activeSection === "companies") {
           transitionToCta();
-        } else if (activeSection === "cta") {
-          // let native scroll handle footer viewing naturally
         }
       } else if (diffY < -50) {
         if (activeSection === "about") {
@@ -506,8 +450,6 @@ const Home = ({ isAdminMode = false }: HomeProps) => {
 
     const container = containerRef.current;
     if (container) {
-      // NOTE: wheel listener must be non-passive so we can preventDefault()
-      // and stop the browser's native scroll from racing our GSAP tweens.
       container.addEventListener("wheel", handleWheel, { passive: false });
       container.addEventListener("touchstart", handleTouchStart, {
         passive: true,
@@ -538,74 +480,28 @@ const Home = ({ isAdminMode = false }: HomeProps) => {
     return () => window.removeEventListener("goto-section", handler);
   }, [activeSection, loading]);
 
-  const heroTitle =
-    content?.hero?.title ||
-    "Premier Corporate, Tax & Legal Advisory in Bangladesh";
-  const heroSubtitle =
-    content?.hero?.subtitle ||
-    "Trusted tax assessment, VAT compliance, corporate law, and RJSC advisory for leading multinationals and enterprises.";
-  const heroVideoUrl =
-    content?.hero?.videoUrl || "https://www.youtube.com/watch?v=bSl7z00Hnug";
-
   return (
     <div
       ref={containerRef}
       className="relative w-full h-screen bg-[#FEFEFE] overflow-hidden shadow-none"
     >
-      {/* Intro Preloader Layer */}
-      <Preloader
-        onSlideUp={handlePreloaderSlideUp}
-        onComplete={handlePreloaderSlideUp}
-      />
-
-      {/* Loading Overlay */}
-      {loading && (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-[#FEFEFE] text-black">
-          <div className="text-center">
-            <div className="h-10 w-10 animate-spin rounded-full border-t-2 border-[#10B981] mx-auto mb-4"></div>
-            <p className="text-sm text-zinc-500">Loading contents...</p>
-          </div>
-        </div>
-      )}
-
-      {isAdminMode && (
-        <div className="fixed top-6 right-6 md:right-10 z-[100] flex flex-col items-end gap-2">
-          {/* Admin Profile button + Logout */}
-          <div className="hidden md:flex items-center gap-3 bg-[#06102F]/90 backdrop-blur-md border border-[#0086F0]/40 rounded-full px-5 py-3 shadow-xl shadow-black/40">
-            <button
-              onClick={() => navigate("/admin/profile")}
-              className="flex items-center gap-2 text-xs font-bold text-[#5ACFFE] uppercase tracking-wider hover:text-white transition-colors cursor-pointer"
-            >
-              <span className="w-2 h-2 rounded-full bg-[#0086F0] animate-ping" />
-              Admin Profile
-            </button>
-            <button
-              onClick={handleLogout}
-              className="text-xs font-medium text-white/80 hover:text-white bg-white/10 hover:bg-[#0086F0]/25 rounded-full px-3 py-1 transition-all cursor-pointer border border-transparent hover:border-[#0086F0]/30"
-            >
-              Logout
-            </button>
-          </div>
-        </div>
+      {showPreloader && (
+        <Preloader
+          onSlideUp={handlePreloaderSlideUp}
+          onComplete={handlePreloaderSlideUp}
+        />
       )}
 
       {!loading && <Navbar whiteLogo={activeSection === "hero"} />}
 
-      {/* Hero */}
       <div id="hero-section" className="w-full h-full">
         <Hero
           active={activeSection === "hero" && heroEntranceActive}
-          standalone={false}
-          onGoToHomeWork={transitionToAbout}
-          title={heroTitle}
-          subtitle={heroSubtitle}
-          videoUrl={heroVideoUrl}
-          isAdminMode={isAdminMode}
-          onUpdateHero={handleUpdateHero}
+          title={hero.title}
+          subtitle={hero.subtitle}
         />
       </div>
 
-      {/* About — slides up over Hero */}
       <div
         ref={aboutRef}
         id="about-section"
@@ -615,7 +511,6 @@ const Home = ({ isAdminMode = false }: HomeProps) => {
         <About active={activeSection === "about"} />
       </div>
 
-      {/* Work — slides up over About */}
       <div
         ref={workRef}
         id="work-section"
@@ -625,7 +520,6 @@ const Home = ({ isAdminMode = false }: HomeProps) => {
         <HomeWork active={activeSection === "work"} />
       </div>
 
-      {/* Service — slides up over Work */}
       <div
         ref={serviceRef}
         id="service-section"
@@ -639,7 +533,6 @@ const Home = ({ isAdminMode = false }: HomeProps) => {
         />
       </div>
 
-      {/* Companies — slides up over Service */}
       <div
         ref={companiesRef}
         id="companies-section"
@@ -653,7 +546,6 @@ const Home = ({ isAdminMode = false }: HomeProps) => {
         />
       </div>
 
-      {/* Cta + Footer — slides up over Companies */}
       <div
         ref={ctaRef}
         id="cta-section"
