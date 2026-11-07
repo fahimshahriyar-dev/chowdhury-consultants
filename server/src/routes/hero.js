@@ -10,9 +10,10 @@ router.get("/", async (req, res) => {
     let hero = await Hero.findOne();
     if (!hero) {
       hero = await Hero.create({
-        title: "Premier Corporate, Tax & Legal Advisory in Bangladesh",
+        badge: "Since 2001",
+        title: "Trusted Tax, VAT & Corporate Advisory for Businesses in Bangladesh",
         subtitle:
-          "Trusted tax assessment, VAT compliance, corporate law, and RJSC advisory for leading multinationals and enterprises.",
+          "Tax, VAT, RJSC and BIDA services for multinationals, foreign-owned companies and local businesses since 2001.",
       });
     }
     res.json(hero);
@@ -24,12 +25,13 @@ router.get("/", async (req, res) => {
 // Update Hero content (Admin & Moderator)
 router.put("/", authenticateToken, async (req, res) => {
   try {
-    const { title, subtitle } = req.body;
+    const { badge, title, subtitle } = req.body;
     let hero = await Hero.findOne();
     if (!hero) {
       hero = new Hero();
     }
 
+    if (badge !== undefined) hero.badge = badge;
     if (title !== undefined) hero.title = title;
     if (subtitle !== undefined) hero.subtitle = subtitle;
 

@@ -92,24 +92,14 @@ const Navbar = ({}: NavbarProps) => {
   return (
     <header className="fixed top-0 left-0 right-0 z-[100] flex justify-between items-center container mx-auto px-4 sm:px-6 md:px-8 max-w-full bg-[#FEFEFE] py-4 sm:py-6 shadow-none">
       {/* Company Name in Middle (Absolute Centered) */}
-      <div className="absolute left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 font-semibold text-lg md:text-[30px] text-black uppercase tracking-normal select-none pointer-events-none whitespace-nowrap">
+      <div className="lg:absolute lg:left-1/2 lg:-translate-x-1/2 lg:top-1/2 lg:-translate-y-1/2 font-semibold text-lg md:text-2xl lg:text-[30px] text-black uppercase tracking-normal select-none pointer-events-none whitespace-nowrap">
         Chowdhury Consultants
       </div>
 
       {/* Navigation Options - Left Side */}
       <nav ref={navRef} className="flex items-center justify-start z-10">
-        {/* Mobile hamburger toggle */}
-        <button
-          onClick={() => setMenuOpen((prev) => !prev)}
-          aria-label={menuOpen ? "Close menu" : "Open menu"}
-          aria-expanded={menuOpen}
-          className="md:hidden flex items-center justify-center w-9 h-9 rounded-full text-black/70 hover:text-black hover:bg-black/10 transition-colors cursor-pointer"
-        >
-          {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-        </button>
-
         {/* Links (desktop) */}
-        <div className="hidden md:flex items-center gap-4 lg:gap-8">
+        <div className="hidden lg:flex items-center gap-4 lg:gap-8">
           <button
             onClick={() => handleNavClick("home")}
             className={linkClass("home")}
@@ -144,18 +134,32 @@ const Navbar = ({}: NavbarProps) => {
       </nav>
 
       {/* Appointment button on Right Side */}
-      <div className="flex items-center z-10">
+      <div className="flex items-center gap-2 z-10">
         <button
           onClick={() => navigate("/appointment")}
-          className="bg-gradient-to-br from-white via-blue-100 to-blue-300 text-black border border-blue-200/60 rounded-full px-5 py-2 text-xs sm:text-sm font-semibold hover:via-blue-200 hover:to-blue-400 transition-all duration-200 cursor-pointer shadow-sm"
+          className="hidden lg:inline-flex bg-gradient-to-br from-white via-blue-100 to-blue-300 text-black border border-blue-200/60 rounded-full px-5 py-2 text-xs sm:text-sm font-semibold hover:via-blue-200 hover:to-blue-400 transition-all duration-200 cursor-pointer shadow-sm"
         >
           Appointment
+        </button>
+
+        {/* Mobile hamburger toggle */}
+        <button
+          onClick={() => setMenuOpen((prev) => !prev)}
+          aria-label={menuOpen ? "Close menu" : "Open menu"}
+          aria-expanded={menuOpen}
+          className="lg:hidden flex items-center justify-center w-9 h-9 md:w-11 md:h-11 rounded-full text-black/70 hover:text-black hover:bg-black/10 transition-colors cursor-pointer"
+        >
+          {menuOpen ? (
+            <X className="w-5 h-5 md:w-6 md:h-6" />
+          ) : (
+            <Menu className="w-5 h-5 md:w-6 md:h-6" />
+          )}
         </button>
       </div>
 
       {/* Mobile dropdown menu */}
       {menuOpen && (
-        <div className="md:hidden absolute top-full mt-2 left-4 w-[min(80vw,280px)] bg-white border border-black/10 rounded-2xl p-2 shadow-lg z-20">
+        <div className="lg:hidden absolute top-full mt-2 right-4 w-[min(80vw,280px)] bg-white border border-black/10 rounded-2xl p-2 shadow-lg z-20">
           <button
             onClick={() => handleNavClick("home")}
             className={mobileLinkClass("home")}
@@ -185,6 +189,15 @@ const Navbar = ({}: NavbarProps) => {
             className={mobileLinkClass("profile")}
           >
             Clients
+          </button>
+          <button
+            onClick={() => {
+              setMenuOpen(false);
+              navigate("/appointment");
+            }}
+            className="mt-1 w-full bg-gradient-to-br from-white via-blue-100 to-blue-300 text-black border border-blue-200/60 rounded-xl px-4 py-2.5 text-base font-semibold hover:via-blue-200 hover:to-blue-400 transition-all duration-200 cursor-pointer shadow-sm text-center"
+          >
+            Appointment
           </button>
         </div>
       )}

@@ -9,9 +9,11 @@ import {
   Type,
   FileText,
   Eye,
+  Tag,
 } from "lucide-react";
 
 const Hero: React.FC = () => {
+  const [badge, setBadge] = useState("");
   const [title, setTitle] = useState("");
   const [subtitle, setSubtitle] = useState("");
   const [loading, setLoading] = useState(true);
@@ -27,6 +29,7 @@ const Hero: React.FC = () => {
     try {
       setLoading(true);
       const res = await apiRequest("/hero");
+      setBadge(res.badge || "");
       setTitle(res.title || "");
       setSubtitle(res.subtitle || "");
     } catch (err: any) {
@@ -45,9 +48,10 @@ const Hero: React.FC = () => {
       setSaving(true);
       const res = await apiRequest("/hero", {
         method: "PUT",
-        body: JSON.stringify({ title, subtitle }),
+        body: JSON.stringify({ badge, title, subtitle }),
       });
-      setMessage("Hero title and subtitle updated successfully!");
+      setMessage("Hero badge, title and subtitle updated successfully!");
+      setBadge(res.badge);
       setTitle(res.title);
       setSubtitle(res.subtitle);
     } catch (err: any) {
@@ -98,6 +102,22 @@ const Hero: React.FC = () => {
             </div>
 
             <form onSubmit={handleSubmit} className="mt-6 space-y-6">
+              {/* Badge */}
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-700 mb-2 flex items-center gap-2">
+                  <Tag className="w-4 h-4 text-zinc-400" />
+                  <span>Hero Badge</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={badge}
+                  onChange={(e) => setBadge(e.target.value)}
+                  placeholder="Since 2001"
+                  className="w-full p-3.5 bg-zinc-50/60 border border-zinc-200 rounded-xl text-sm text-zinc-800 placeholder-zinc-400 focus:outline-none focus:border-blue-600 focus:bg-white"
+                />
+              </div>
+
               {/* Title */}
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-700 mb-2 flex items-center gap-2">
@@ -109,7 +129,7 @@ const Hero: React.FC = () => {
                   required
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder="Premier Corporate, Tax & Legal Advisory in Bangladesh"
+                  placeholder="Trusted Tax, VAT & Corporate Advisory for Businesses in Bangladesh"
                   className="w-full p-3.5 bg-zinc-50/60 border border-zinc-200 rounded-xl text-sm text-zinc-800 placeholder-zinc-400 focus:outline-none focus:border-blue-600 focus:bg-white resize-none"
                 />
               </div>
@@ -125,7 +145,7 @@ const Hero: React.FC = () => {
                   required
                   value={subtitle}
                   onChange={(e) => setSubtitle(e.target.value)}
-                  placeholder="Trusted tax assessment, VAT compliance, corporate law..."
+                  placeholder="Tax, VAT, RJSC and BIDA services for multinationals..."
                   className="w-full p-3.5 bg-zinc-50/60 border border-zinc-200 rounded-xl text-sm text-zinc-800 placeholder-zinc-400 focus:outline-none focus:border-blue-600 focus:bg-white resize-none leading-relaxed"
                 />
               </div>
@@ -136,6 +156,10 @@ const Hero: React.FC = () => {
                   <Eye className="w-3.5 h-3.5" />
                   <span>Preview</span>
                 </div>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 mb-2 rounded-full bg-white/70 border border-zinc-200 text-[11px] font-semibold text-zinc-700">
+                  <Sparkles className="w-3 h-3 text-blue-600" />
+                  {badge || "Hero Badge Preview"}
+                </span>
                 <h2 className="text-lg font-bold text-zinc-900 leading-snug">
                   {title || "Hero Title Preview"}
                 </h2>

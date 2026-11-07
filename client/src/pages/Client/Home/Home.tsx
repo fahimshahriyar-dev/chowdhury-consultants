@@ -13,14 +13,16 @@ import HomeCompanies from "./HomeCompanies";
 import Cta from "./Cta";
 
 interface HeroContent {
+  badge: string;
   title: string;
   subtitle: string;
 }
 
 const DEFAULT_HERO: HeroContent = {
-  title: "Premier Corporate, Tax & Legal Advisory in Bangladesh",
+  badge: "Since 2001",
+  title: "Trusted Tax, VAT & Corporate Advisory for Businesses in Bangladesh",
   subtitle:
-    "Trusted tax assessment, VAT compliance, corporate law, and RJSC advisory for leading multinationals and enterprises.",
+    "Tax, VAT, RJSC and BIDA services for multinationals, foreign-owned companies and local businesses since 2001.",
 };
 
 type Section = "hero" | "about" | "work" | "service" | "companies" | "cta";
@@ -62,6 +64,7 @@ const Home = () => {
         const data = await apiRequest("/hero");
         if (cancelled) return;
         setHero({
+          badge: data?.badge || DEFAULT_HERO.badge,
           title: data?.title || DEFAULT_HERO.title,
           subtitle: data?.subtitle || DEFAULT_HERO.subtitle,
         });
@@ -497,6 +500,7 @@ const Home = () => {
       <div id="hero-section" className="w-full h-full">
         <Hero
           active={activeSection === "hero" && heroEntranceActive}
+          badge={hero.badge}
           title={hero.title}
           subtitle={hero.subtitle}
         />

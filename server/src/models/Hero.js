@@ -2,14 +2,18 @@ import mongoose from "mongoose";
 
 const HeroSchema = new mongoose.Schema(
   {
+    badge: {
+      type: String,
+      default: "Since 2001",
+    },
     title: {
       type: String,
-      default: "Premier Corporate, Tax & Legal Advisory in Bangladesh",
+      default: "Trusted Tax, VAT & Corporate Advisory for Businesses in Bangladesh",
     },
     subtitle: {
       type: String,
       default:
-        "Trusted tax assessment, VAT compliance, corporate law, and RJSC advisory for leading multinationals and enterprises.",
+        "Tax, VAT, RJSC and BIDA services for multinationals, foreign-owned companies and local businesses since 2001.",
     },
   },
   { timestamps: true }

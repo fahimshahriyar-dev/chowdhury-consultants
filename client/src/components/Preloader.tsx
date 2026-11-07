@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
+import logo from "../assets/images/Chowdhury_Consultants_Logo_transparent.png";
 
 interface PreloaderProps {
   onSlideUp?: () => void;
@@ -89,12 +90,19 @@ const Preloader = ({ onSlideUp, onComplete }: PreloaderProps) => {
         {/* Horizontal Reveal Text Container */}
         <div
           ref={textWrapperRef}
-          className="relative inline-block overflow-hidden py-3 px-2"
+          className="relative inline-flex flex-col items-center justify-center gap-5 sm:gap-6 md:gap-8 overflow-hidden py-3 px-2"
           style={{
             clipPath: "inset(0% 100% 0% 0%)",
             WebkitClipPath: "inset(0% 100% 0% 0%)",
           }}
         >
+          {/* Brand Logo */}
+          <img
+            src={logo}
+            alt="Chowdhury Consultants Logo"
+            className="h-32 min-[400px]:h-40 sm:h-52 md:h-64 lg:h-72 w-auto object-contain shrink-0"
+          />
+
           {/* Pure Logo Name */}
           <h1 className="text-2xl min-[400px]:text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-wider sm:tracking-widest text-black uppercase font-sans whitespace-nowrap leading-none m-0 text-center">
             CHOWDHURY CONSULTANTS

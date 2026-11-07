@@ -54,7 +54,7 @@ const Footer = () => {
             </Link>
             <p className="mt-3 text-xs md:text-sm text-zinc-600 leading-relaxed max-w-xs">
               Trusted tax, legal & corporate advisory services. Building long-term
-              trust with clients across Bangladesh and beyond for over 25 years.
+              trust with clients across Bangladesh and beyond for over 26 years.
             </p>
           </div>
 

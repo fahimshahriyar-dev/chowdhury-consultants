@@ -144,7 +144,7 @@ const CATEGORIES: ServiceCategory[] = [
 
 const stats = [
   { value: "46+", label: "Advisory Services", icon: FileCheck },
-  { value: "25+", label: "Years of Trust", icon: Award },
+  { value: "26+", label: "Years of Trust", icon: Award },
   { value: "70+", label: "Corporate Clients", icon: Users },
   { value: "2100+", label: "Individual Clients", icon: ShieldCheck },
 ];
@@ -670,21 +670,21 @@ const Services: React.FC = () => {
         {/* Appointment Callout Banner at Bottom */}
         <div
           ref={bannerRef}
-          className="mt-16 text-white rounded-3xl p-12 md:p-20 min-h-[260px] md:min-h-[320px] relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-8 shadow-xl bg-cover bg-center bg-no-repeat"
+          className="mt-16 text-zinc-900 rounded-3xl p-12 md:p-20 min-h-[260px] md:min-h-[320px] relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-8 shadow-2xl bg-cover bg-center bg-no-repeat"
           style={{ backgroundImage: `url(${heroBg})` }}
         >
           {/* Subtle Ambient Overlay */}
           <div className="absolute top-0 right-0 w-96 h-96 bg-[#3B82F6]/10 rounded-full blur-3xl pointer-events-none" />
 
           <div className="relative z-10 max-w-xl text-center md:text-left">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-[#3B82F6] font-semibold text-xs mb-3">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Tailored Corporate Consultancy</span>
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/40 backdrop-blur-xl backdrop-saturate-150 border border-white/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] shadow-sm text-xs mb-3">
+              <Sparkles className="w-3.5 h-3.5 text-[#3B82F6]" />
+              <span className="text-zinc-800 font-medium">Tailored Corporate Consultancy</span>
             </div>
-            <h2 className="text-2xl md:text-4xl font-bold tracking-tight text-white mb-2">
+            <h2 className="text-2xl md:text-4xl font-bold tracking-tight text-zinc-900 mb-2">
               Need Assistance with Tax, VAT or RJSC Filings?
             </h2>
-            <p className="text-xs md:text-sm text-zinc-400 leading-relaxed">
+            <p className="text-xs md:text-sm text-zinc-700 leading-relaxed">
               Schedule a direct consultation with our managing partner and
               senior advocates to streamline your corporate compliance.
             </p>
@@ -693,10 +693,10 @@ const Services: React.FC = () => {
           <div className="relative z-10 flex flex-col sm:flex-row items-center gap-4 flex-shrink-0">
             <Link
               to="/appointment"
-              className="px-6 py-3.5 bg-[#3B82F6] hover:bg-blue-400 text-black font-bold text-xs md:text-sm rounded-xl transition-all duration-200 shadow-lg flex items-center gap-2 cursor-pointer hover:scale-105 active:scale-95"
+              className="px-6 py-2.5 bg-white hover:bg-zinc-100 text-black font-semibold text-xs md:text-sm rounded-full border border-zinc-200 transition-all duration-200 shadow-lg flex items-center gap-2 cursor-pointer hover:scale-105 active:scale-95"
             >
               <span>Book Appointment</span>
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-4 h-4 text-black" />
             </Link>
           </div>
         </div>

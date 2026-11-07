@@ -25,9 +25,9 @@ interface ServiceSection {
 const servicesData: ServiceSection[] = [
   {
     id: 1,
-    optionLabel: "Local/Multinationals/Joint venture Company related issues",
-    badgeTitle: "Local / Multinationals / Joint Venture Company Services",
-    icon: <Building2 className="w-6 h-6 text-[#10B981]" />,
+    optionLabel: "Local, Multinational & Joint Venture Company Services",
+    badgeTitle: "Local, Multinational & Joint Venture Company Services",
+    icon: <Building2 className="w-6 h-6 text-[#3B82F6]" />,
     services: [
       "Secretarial Works (RJSC)",
       "Trade License",
@@ -54,9 +54,9 @@ const servicesData: ServiceSection[] = [
   },
   {
     id: 2,
-    optionLabel: "Liaison/Branch Office (local/ Foreign) related issues",
-    badgeTitle: "Liaison / Branch Office (Local & Foreign) Services",
-    icon: <Building className="w-6 h-6 text-[#10B981]" />,
+    optionLabel: "Liaison & Branch Office (Local & Foreign) Services",
+    badgeTitle: "Liaison & Branch Office (Local & Foreign) Services",
+    icon: <Building className="w-6 h-6 text-[#3B82F6]" />,
     services: [
       "Liaison/Branch Office BOI Permission",
       "18B permission from Bangladesh Bank",
@@ -83,9 +83,9 @@ const servicesData: ServiceSection[] = [
   },
   {
     id: 3,
-    optionLabel: "Individual- (Local & foreign national) related issues",
+    optionLabel: "Individual (Local & Foreign National) Services",
     badgeTitle: "Individual (Local & Foreign National) Services",
-    icon: <UserCheck className="w-6 h-6 text-[#10B981]" />,
+    icon: <UserCheck className="w-6 h-6 text-[#3B82F6]" />,
     services: [
       "“E” Visa recommendation",
       "Work permit",
@@ -98,9 +98,9 @@ const servicesData: ServiceSection[] = [
   },
   {
     id: 4,
-    optionLabel: "Sole proprietorship/partnership related issues",
-    badgeTitle: "Sole Proprietorship / Partnership Services",
-    icon: <Briefcase className="w-6 h-6 text-[#10B981]" />,
+    optionLabel: "Sole Proprietorship & Partnership Services",
+    badgeTitle: "Sole Proprietorship & Partnership Services",
+    icon: <Briefcase className="w-6 h-6 text-[#3B82F6]" />,
     services: [
       "Partnership deed",
       "Partnership registration",

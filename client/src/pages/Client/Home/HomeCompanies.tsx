@@ -4,17 +4,14 @@ import { gsap } from "gsap";
 import {
   Globe,
   Layers,
-  Share2,
+  ChartPie,
   Landmark,
   Pill,
   Shirt,
   Building2,
   Earth,
-  MoreHorizontal,
+  CircleEllipsis,
   ArrowRight,
-  ShieldCheck,
-  Award,
-  Users,
   X,
 } from "lucide-react";
 import SectionHeader from "../../../components/SectionHeader";
@@ -27,24 +24,6 @@ interface HomeCompaniesProps {
   onAnimationStart?: () => void;
   onAnimationEnd?: () => void;
 }
-
-const stats = [
-  {
-    label: "Years of Trust",
-    value: "25+",
-    icon: <Award className="w-4 h-4 text-[#3B82F6]" />,
-  },
-  {
-    label: "Corporate Clients",
-    value: "70+",
-    icon: <Users className="w-4 h-4 text-[#3B82F6]" />,
-  },
-  {
-    label: "Individual Clients",
-    value: "2100+",
-    icon: <ShieldCheck className="w-4 h-4 text-[#3B82F6]" />,
-  },
-];
 
 interface CompanyBox {
   id: number;
@@ -99,7 +78,7 @@ const boxes: CompanyBox[] = [
   {
     id: 3,
     title: "100% Foreign Shareholder Company",
-    icon: <Share2 className={iconClass} />,
+    icon: <ChartPie className={iconClass} />,
     companies: [
       "The Delegation of European Union",
       "Fullcharm Fashions Knitwear Ltd.",
@@ -211,7 +190,7 @@ const boxes: CompanyBox[] = [
   {
     id: 9,
     title: "Others Companies",
-    icon: <MoreHorizontal className={iconClass} />,
+    icon: <CircleEllipsis className={iconClass} />,
     companies: [
       "Cross World Limited",
       "Cross World Power Limited",
@@ -323,15 +302,11 @@ const HomeCompanies = ({
   const section1Ref = useRef<HTMLElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const headerBadgeRef = useRef<HTMLDivElement>(null);
-  const statsRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
       const titleWords = titleRef.current?.querySelectorAll("h1 .word") ?? [];
-      const statItems = statsRef.current
-        ? Array.from(statsRef.current.children)
-        : [];
       const boxElements = gridRef.current
         ? Array.from(gridRef.current.querySelectorAll("[data-box]")).sort(
             (a, b) => {
@@ -356,10 +331,6 @@ const HomeCompanies = ({
         scale: 1.3,
         transformOrigin: "center center",
       });
-
-      if (statItems.length > 0) {
-        gsap.set(statItems, { y: 30, opacity: 0 });
-      }
 
       if (boxElements.length > 0) {
         gsap.set(boxElements, { y: 60, opacity: 0 });
@@ -395,19 +366,7 @@ const HomeCompanies = ({
           },
           "-=0.4",
         )
-        // 3. Stats entrance
-        .to(
-          statItems,
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.8,
-            stagger: 0.1,
-            ease: "power3.out",
-          },
-          "-=0.6",
-        )
-        // 4 & 5. Boxes appear top boxes first; each box's title reveals
+        // 3. Boxes appear top boxes first; each box's title reveals
         // word by word as soon as its box starts to appear
         .addLabel("boxes", "-=0.5")
         .to(
@@ -537,9 +496,6 @@ const HomeCompanies = ({
           .cmp-header { padding-bottom: 4px !important; }
           .cmp-badge { margin-bottom: 2px !important; font-size: 15px !important; }
           .cmp-title { font-size: 42px !important; }
-          .cmp-stats { margin-top: 6px !important; }
-          .cmp-stat { padding: 3px 14px !important; }
-          .cmp-stat span { font-size: 13px !important; }
           .cmp-grid { gap: 12px !important; padding-top: 4px !important; padding-bottom: 0 !important; }
           .cmp-box { padding: 10px 12px !important; }
           .cmp-box-title { font-size: 16px !important; }
@@ -549,7 +505,6 @@ const HomeCompanies = ({
         }
         @media (min-width: 1024px) and (max-height: 700px) {
           .cmp-title { font-size: 34px !important; }
-          .cmp-stat span { font-size: 12px !important; }
           .cmp-grid { gap: 10px !important; }
           .cmp-box { padding: 8px 10px !important; }
           .cmp-box-title { font-size: 14.5px !important; }
@@ -572,27 +527,6 @@ const HomeCompanies = ({
           titleRef={titleRef}
           className="cmp-header pb-4 flex-shrink-0"
         />
-
-          {/* Quick Metrics Bar */}
-          <div
-            ref={statsRef}
-            className="cmp-stats flex flex-wrap items-center justify-center gap-2 md:gap-4 lg:gap-6 mt-3"
-          >
-            {stats.map((stat, idx) => (
-              <div
-                key={idx}
-                className="cmp-stat flex items-center gap-2 bg-[#F6F7F7] px-3 lg:px-4 py-1 lg:py-1.5 rounded-full border border-zinc-200/60"
-              >
-                {stat.icon}
-                <span className="text-[11px] md:text-base lg:text-xs font-bold text-black">
-                  {stat.value}
-                </span>
-                <span className="text-[11px] md:text-base lg:text-xs text-zinc-500 font-normal">
-                  {stat.label}
-                </span>
-              </div>
-            ))}
-          </div>
 
         {/* < lg : boxes stacked one by one (page scrolls in Y)
             lg+  : bento grid matching the reference image */}

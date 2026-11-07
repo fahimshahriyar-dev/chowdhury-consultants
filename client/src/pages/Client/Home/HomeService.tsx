@@ -24,8 +24,8 @@ interface ServiceSection {
 const servicesData: ServiceSection[] = [
   {
     id: 1,
-    optionLabel: "Local/Multinationals/Joint venture Company related issues",
-    badgeTitle: "Local // Multinationals // Joint Venture Company Services",
+    optionLabel: "Local, Multinational & Joint Venture Company Services",
+    badgeTitle: "Local, Multinational & Joint Venture Company Services",
     icon: <Building2 className="w-6 h-6 text-[#3B82F6]" />,
     services: [
       "Secretarial Works (RJSC)",
@@ -53,8 +53,8 @@ const servicesData: ServiceSection[] = [
   },
   {
     id: 2,
-    optionLabel: "Liaison/Branch Office (local// Foreign) related issues",
-    badgeTitle: "Liaison // Branch Office (Local & Foreign) Services",
+    optionLabel: "Liaison & Branch Office (Local & Foreign) Services",
+    badgeTitle: "Liaison & Branch Office (Local & Foreign) Services",
     icon: <Building className="w-6 h-6 text-[#3B82F6]" />,
     services: [
       "Liaison/Branch Office BOI Permission",
@@ -82,7 +82,7 @@ const servicesData: ServiceSection[] = [
   },
   {
     id: 3,
-    optionLabel: "Individual- (Local & foreign national) related issues",
+    optionLabel: "Individual (Local & Foreign National) Services",
     badgeTitle: "Individual (Local & Foreign National) Services",
     icon: <UserCheck className="w-6 h-6 text-[#3B82F6]" />,
     services: [
@@ -97,8 +97,8 @@ const servicesData: ServiceSection[] = [
   },
   {
     id: 4,
-    optionLabel: "Sole proprietorship/partnership related issues",
-    badgeTitle: "Sole Proprietorship // Partnership Services",
+    optionLabel: "Sole Proprietorship & Partnership Services",
+    badgeTitle: "Sole Proprietorship & Partnership Services",
     icon: <Briefcase className="w-6 h-6 text-[#3B82F6]" />,
     services: [
       "Partnership deed",
@@ -133,6 +133,11 @@ const HomeService = ({
   const [selectedSectionId, setSelectedSectionId] = useState<number>(1);
   const [sections, setSections] = useState<ServiceSection[]>(servicesData);
   const selectedSectionIdRef = useRef<number>(1);
+  const sectionsRef = useRef<ServiceSection[]>(servicesData);
+
+  useEffect(() => {
+    sectionsRef.current = sections;
+  }, [sections]);
 
   useEffect(() => {
     apiRequest("/services")
@@ -153,6 +158,13 @@ const HomeService = ({
             executives: item.executives,
           }));
           setSections(mapped);
+          sectionsRef.current = mapped;
+          setSelectedSectionId((prevId) => {
+            const exists = mapped.some((s) => s.id === prevId);
+            const validId = exists ? prevId : mapped[0]?.id ?? 1;
+            selectedSectionIdRef.current = validId;
+            return validId;
+          });
         }
       })
       .catch(() => {});
@@ -198,8 +210,9 @@ const HomeService = ({
     const currentId = selectedSectionIdRef.current;
     if (newId === currentId || isAnimatingRef.current) return;
 
-    const currentIdx = servicesData.findIndex((s) => s.id === currentId);
-    const newIdx = servicesData.findIndex((s) => s.id === newId);
+    const currentSections = sectionsRef.current;
+    const currentIdx = currentSections.findIndex((s) => s.id === currentId);
+    const newIdx = currentSections.findIndex((s) => s.id === newId);
     const isNext = newId > currentId;
 
     setSelectedSectionId(newId);
@@ -242,7 +255,7 @@ const HomeService = ({
     const newTitleWords = newBox.querySelectorAll(".box-word");
     const newOfferedHeading = newBox.querySelector("[data-services-heading]");
     const newServiceCards = newBox.querySelectorAll(".service-card");
-    const newRows = Math.ceil((servicesData[newIdx]?.services.length ?? 1) / 2);
+    const newRows = Math.ceil((currentSections[newIdx]?.services.length ?? 1) / 2);
 
     if (newTitleWords.length > 0)
       gsap.set(newTitleWords, { y: 20, opacity: 0 });
@@ -353,13 +366,14 @@ const HomeService = ({
     const handleBoxWheel = (e: WheelEvent) => {
       if (isAnimatingRef.current) return;
 
+      const currentSections = sectionsRef.current;
       const currentId = selectedSectionIdRef.current;
-      const currentIdx = servicesData.findIndex((s) => s.id === currentId);
+      const currentIdx = currentSections.findIndex((s) => s.id === currentId);
       const activeBox = boxRefs.current[currentIdx];
       if (!activeBox) return;
 
-      const isFirst = currentIdx === 0;
-      const isLast = currentIdx === servicesData.length - 1;
+      const isFirst = currentIdx <= 0;
+      const isLast = currentIdx >= currentSections.length - 1;
       const atTop = activeBox.scrollTop <= 1;
       const atBottom =
         activeBox.scrollHeight - activeBox.scrollTop - activeBox.clientHeight <=
@@ -375,7 +389,7 @@ const HomeService = ({
           onGoToNextPage?.();
         } else {
           // Go to next option
-          handleSectionSelect(servicesData[currentIdx + 1].id);
+          handleSectionSelect(currentSections[currentIdx + 1].id);
         }
       } else if (scrollingUp && atTop) {
         e.preventDefault();
@@ -384,7 +398,7 @@ const HomeService = ({
           onGoToPreviousPage?.();
         } else {
           // Go to previous option
-          handleSectionSelect(servicesData[currentIdx - 1].id);
+          handleSectionSelect(currentSections[currentIdx - 1].id);
         }
       }
     };
@@ -393,7 +407,7 @@ const HomeService = ({
       passive: false,
     });
     return () => rightContainer.removeEventListener("wheel", handleBoxWheel);
-  }, [onGoToPreviousPage, onGoToNextPage]);
+  }, [onGoToPreviousPage, onGoToNextPage, sections]);
 
   // Mouse move handler for custom cursor direction on the box container
   const handleBoxMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -407,7 +421,8 @@ const HomeService = ({
 
   useLayoutEffect(() => {
     // Determine the currently selected box index (persists across re-entries)
-    const currentIdx = servicesData.findIndex(
+    const currentSections = sectionsRef.current;
+    const currentIdx = currentSections.findIndex(
       (s) => s.id === selectedSectionIdRef.current,
     );
     const activeIdx = currentIdx >= 0 ? currentIdx : 0;
@@ -461,7 +476,7 @@ const HomeService = ({
       const activeServiceCards =
         activeBox?.querySelectorAll(".service-card") ?? [];
       const activeRows = Math.ceil(
-        (servicesData[activeIdx]?.services.length ?? 1) // 2,
+        (currentSections[activeIdx]?.services.length ?? 1) // 2,
       );
 
       const tl = gsap.timeline({
@@ -551,7 +566,7 @@ const HomeService = ({
     }, section1Ref);
 
     return () => ctx.revert();
-  }, [active]);
+  }, [active, sections]);
 
   return (
     <div
