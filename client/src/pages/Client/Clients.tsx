@@ -193,39 +193,39 @@ const Clients: React.FC = () => {
         },
       });
 
-      tl.to(headerBadgeRef.current, { opacity: 1, duration: 0.8 })
+      tl.to(headerBadgeRef.current, { opacity: 1, duration: 0.4 })
         .to(
           titleWords,
           {
             y: 0,
             opacity: 1,
             scale: 1,
-            duration: 1.1,
-            stagger: 0.14,
+            duration: 0.55,
+            stagger: 0.07,
             ease: "power3.out",
           },
-          "-=0.4",
+          "-=0.2",
         )
         .to(
           headerSubtitleRef.current,
-          { y: 0, opacity: 1, duration: 1.1 },
-          "-=0.8",
+          { y: 0, opacity: 1, duration: 0.55 },
+          "-=0.4",
         )
         .to(
           filterBarRef.current,
-          { y: 0, opacity: 1, duration: 1.2, clearProps: CLEAR_PROPS },
-          "-=0.6",
+          { y: 0, opacity: 1, duration: 0.6, clearProps: CLEAR_PROPS },
+          "-=0.3",
         )
         .to(
           rows,
           {
             y: 0,
             opacity: 1,
-            duration: 0.7,
-            stagger: 0.25,
+            duration: 0.35,
+            stagger: 0.125,
             clearProps: CLEAR_PROPS,
           },
-          "-=0.8",
+          "-=0.4",
         );
     }, pageRef);
 
@@ -247,8 +247,8 @@ const Clients: React.FC = () => {
       {
         opacity: 1,
         y: 0,
-        duration: 0.6,
-        stagger: 0.1,
+        duration: 0.3,
+        stagger: 0.05,
         ease: "power3.out",
         clearProps: CLEAR_PROPS,
       },

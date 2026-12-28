@@ -7,17 +7,9 @@ import React, {
 } from "react";
 import { gsap } from "gsap";
 import {
-  Building2,
-  Building,
-  UserCheck,
-  Briefcase,
   Search,
   Sparkles,
-  ShieldCheck,
-  Award,
-  Users,
   ArrowRight,
-  FileCheck,
   ChevronDown,
   Check,
 } from "lucide-react";
@@ -34,7 +26,6 @@ interface ServiceCategory {
   badge: string;
   title: string;
   shortDesc: string;
-  icon: React.ElementType;
   services: string[];
   executives?: string[];
 }
@@ -46,7 +37,6 @@ const CATEGORIES: ServiceCategory[] = [
     title: "Local, Multinational & Joint Venture Company Services",
     shortDesc:
       "Comprehensive secretarial, corporate taxation, NBR exemptions, RJSC filings, and legal compliance.",
-    icon: Building2,
     services: [
       "Secretarial Works (RJSC)",
       "Trade License",
@@ -77,7 +67,6 @@ const CATEGORIES: ServiceCategory[] = [
     title: "Liaison & Branch Office (Local & Foreign) Advisory",
     shortDesc:
       "End-to-end BIDA/BOI approvals, 18B BB permissions, foreign exchange compliance, and audit.",
-    icon: Building,
     services: [
       "Liaison / Branch Office BOI Permission",
       "18B permission from Bangladesh Bank",
@@ -108,7 +97,6 @@ const CATEGORIES: ServiceCategory[] = [
     title: "Individual (Local & Foreign National) Advisory",
     shortDesc:
       "Work permits, E-Visas, security clearances, salary tax assessments, and expatriate compliance.",
-    icon: UserCheck,
     services: [
       "“E” Visa recommendation",
       "Work permit approval & renewal",
@@ -125,7 +113,6 @@ const CATEGORIES: ServiceCategory[] = [
     title: "Sole Proprietorship & Partnership Firm Solutions",
     shortDesc:
       "Partnership deed registration, trade license, VAT/Tax registration, and Chamber of Commerce filings.",
-    icon: Briefcase,
     services: [
       "Partnership deed drafting & registration",
       "Partnership registration with RJSC",
@@ -140,13 +127,6 @@ const CATEGORIES: ServiceCategory[] = [
       "Business legal advisory",
     ],
   },
-];
-
-const stats = [
-  { value: "46+", label: "Advisory Services", icon: FileCheck },
-  { value: "26+", label: "Years of Trust", icon: Award },
-  { value: "70+", label: "Corporate Clients", icon: Users },
-  { value: "2100+", label: "Individual Clients", icon: ShieldCheck },
 ];
 
 // Props that GSAP clears once an element has finished animating in.
@@ -173,13 +153,11 @@ const Services: React.FC = () => {
     apiRequest("/services")
       .then((data: any[]) => {
         if (cancelled || !Array.isArray(data) || data.length === 0) return;
-        const icons = [Building2, Building, UserCheck, Briefcase];
         const mapped: ServiceCategory[] = data.map((item, idx) => ({
           id: item._id || String(idx),
           badge: item.badge || item.title,
           title: item.title,
           shortDesc: item.shortDesc || "",
-          icon: icons[idx % icons.length],
           services: item.services || [],
           executives: item.executives,
         }));
@@ -199,7 +177,6 @@ const Services: React.FC = () => {
   const headerTitleRef = useRef<HTMLHeadingElement>(null);
   const cardsContainerRef = useRef<HTMLDivElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const statsRef = useRef<HTMLDivElement>(null);
   const toolbarRef = useRef<HTMLDivElement>(null);
   const bannerRef = useRef<HTMLDivElement>(null);
 
@@ -222,9 +199,6 @@ const Services: React.FC = () => {
   const hideIntroBlocks = () => {
     const titleWords =
       headerTitleRef.current?.querySelectorAll(".word") ?? [];
-    const pills = statsRef.current
-      ? (Array.from(statsRef.current.children) as HTMLElement[])
-      : [];
     const cards = cardsContainerRef.current
       ? Array.from(
           cardsContainerRef.current.querySelectorAll<HTMLElement>(
@@ -241,12 +215,11 @@ const Services: React.FC = () => {
       scale: 1.3,
       transformOrigin: "center center",
     });
-    gsap.set(pills, { y: 50, opacity: 0 });
     gsap.set(toolbarRef.current, { y: 50, opacity: 0 });
     gsap.set(cards, { y: 200, opacity: 0 });
     gsap.set(bannerRef.current, { y: 200, opacity: 0 });
 
-    return { titleWords, pills, cards, restoreTransitions };
+    return { titleWords, cards, restoreTransitions };
   };
 
   // Entrance animation (About.tsx style): the blocks are frozen in their start
@@ -266,8 +239,7 @@ const Services: React.FC = () => {
     if (!dataReady) return;
 
     const ctx = gsap.context(() => {
-      const { titleWords, pills, cards, restoreTransitions } =
-        hideIntroBlocks();
+      const { titleWords, cards, restoreTransitions } = hideIntroBlocks();
 
       const tl = gsap.timeline({
         defaults: { ease: "power3.out" },
@@ -277,50 +249,39 @@ const Services: React.FC = () => {
         },
       });
 
-      tl.to(headerBadgeRef.current, { opacity: 1, duration: 0.8 })
+      tl.to(headerBadgeRef.current, { opacity: 1, duration: 0.4 })
         .to(
           titleWords,
           {
             y: 0,
             opacity: 1,
             scale: 1,
-            duration: 1.1,
-            stagger: 0.14,
+            duration: 0.55,
+            stagger: 0.07,
             ease: "power3.out",
           },
-          "-=0.4",
-        )
-        .to(
-          pills,
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.7,
-            stagger: 0.2,
-            clearProps: CLEAR_PROPS,
-          },
-          "-=0.6",
+          "-=0.2",
         )
         .to(
           toolbarRef.current,
-          { y: 0, opacity: 1, duration: 1.0, clearProps: CLEAR_PROPS },
-          "-=0.4",
+          { y: 0, opacity: 1, duration: 0.5, clearProps: CLEAR_PROPS },
+          "-=0.2",
         )
         .to(
           cards,
           {
             y: 0,
             opacity: 1,
-            duration: 1.2,
-            stagger: 0.15,
+            duration: 0.6,
+            stagger: 0.075,
             clearProps: CLEAR_PROPS,
           },
-          "-=0.7",
+          "-=0.35",
         )
         .to(
           bannerRef.current,
-          { y: 0, opacity: 1, duration: 1.0, clearProps: CLEAR_PROPS },
-          "-=0.7",
+          { y: 0, opacity: 1, duration: 0.5, clearProps: CLEAR_PROPS },
+          "-=0.35",
         );
     }, pageRef);
 
@@ -347,8 +308,8 @@ const Services: React.FC = () => {
       {
         opacity: 1,
         y: 0,
-        duration: 0.6,
-        stagger: 0.12,
+        duration: 0.3,
+        stagger: 0.06,
         ease: "power3.out",
         clearProps: CLEAR_PROPS,
         onComplete: restoreTransitions,
@@ -432,30 +393,6 @@ const Services: React.FC = () => {
             badgeRef={headerBadgeRef}
             titleRef={headerTitleRef}
           />
-
-          {/* Quick Stats — pill badges, revealed after the header */}
-          <div
-            ref={statsRef}
-            className="grid grid-cols-2 gap-2 w-full md:w-auto md:flex md:flex-wrap md:items-center md:justify-center md:gap-3 mt-5"
-          >
-            {stats.map((st, i) => {
-              const Icon = st.icon;
-              return (
-                <div
-                  key={i}
-                  className="flex items-center justify-center gap-1.5 md:gap-2 bg-[#F6F7F7] px-2.5 md:px-4 py-1.5 rounded-full border border-zinc-200/60"
-                >
-                  <Icon className="w-3 h-3 md:w-4 md:h-4 text-[#3B82F6] flex-shrink-0" />
-                  <span className="text-xs font-bold text-black">
-                    {st.value}
-                  </span>
-                  <span className="text-xs text-zinc-500 font-normal truncate">
-                    {st.label}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
         </div>
 
         {/* Filter & Live Search Toolbar */}
@@ -587,7 +524,6 @@ const Services: React.FC = () => {
         {filteredCategories.length > 0 ? (
           <div ref={cardsContainerRef} className="space-y-12">
             {filteredCategories.map((cat) => {
-              const Icon = cat.icon;
               return (
                 <div
                   key={cat.id}
@@ -596,9 +532,6 @@ const Services: React.FC = () => {
                   {/* Category Card Header */}
                   <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-zinc-100">
                     <div className="flex items-start gap-4">
-                      <div className="hidden lg:flex w-12 h-12 rounded-2xl bg-[#3B82F6]/10 border border-[#3B82F6]/20 items-center justify-center text-[#3B82F6] flex-shrink-0">
-                        <Icon className="w-6 h-6" />
-                      </div>
                       <div>
                         <div className="text-xs font-bold uppercase tracking-wider text-[#3B82F6] mb-1">
                           {cat.badge}

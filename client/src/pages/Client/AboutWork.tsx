@@ -22,7 +22,7 @@ const AboutWork = () => {
     isAnimatingRef.current = true;
     gsap.to(workRef.current, {
       y: "-100%",
-      duration: 1.8,
+      duration: 1.2,
       ease: "power3.inOut",
       onComplete: () => {
         isAnimatingRef.current = false;
@@ -37,7 +37,7 @@ const AboutWork = () => {
     isAnimatingRef.current = true;
     gsap.to(workRef.current, {
       y: "0%",
-      duration: 1.8,
+      duration: 1.2,
       ease: "power3.inOut",
       onComplete: () => {
         isAnimatingRef.current = false;

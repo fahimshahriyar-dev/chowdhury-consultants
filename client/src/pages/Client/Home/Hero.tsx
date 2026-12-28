@@ -21,6 +21,7 @@ interface HeroProps {
     videoUrl: string,
   ) => Promise<void>;
   active?: boolean;
+  animationDelay?: number;
   onAnimationStart?: () => void;
   onAnimationEnd?: () => void;
 }
@@ -30,6 +31,7 @@ const Hero: React.FC<HeroProps> = ({
   title,
   subtitle,
   active = true,
+  animationDelay = 0,
   onAnimationStart,
   onAnimationEnd,
 }) => {
@@ -60,6 +62,7 @@ const Hero: React.FC<HeroProps> = ({
   const rightBoxHeaderRef = useRef<HTMLDivElement>(null);
   const titleContainerRef = useRef<HTMLDivElement>(null);
   const contentContainerRef = useRef<HTMLDivElement>(null);
+  const hasBeenActiveRef = useRef(false);
 
   /// Close the full-screen works box when leaving the hero page
   React.useEffect(() => {
@@ -297,6 +300,9 @@ const Hero: React.FC<HeroProps> = ({
 
   /// Entrance animation when entering Hero page (matching About // Work // Service pages)
   useLayoutEffect(() => {
+    if (active) hasBeenActiveRef.current = true;
+    if (!active && hasBeenActiveRef.current) return;
+
     const titleWords =
       heroTitleRef.current?.querySelectorAll(".hero-word") ?? [];
     const initialDataEls =
@@ -325,10 +331,12 @@ const Hero: React.FC<HeroProps> = ({
 
     if (!active) return;
 
-    onAnimationStart?.();
-
     const tl = gsap.timeline({
+      delay: animationDelay,
       defaults: { ease: "power3.out" },
+      onStart: () => {
+        onAnimationStart?.();
+      },
       onComplete: () => {
         onAnimationEnd?.();
       },
@@ -433,7 +441,7 @@ const Hero: React.FC<HeroProps> = ({
     return () => {
       tl.kill();
     };
-  }, [active, title]);
+  }, [active, animationDelay, title]);
 
   /// useLayoutEffect runs before browser paint — GSAP sets opacity 0 before new content is ever visible
   useLayoutEffect(() => {
@@ -613,7 +621,7 @@ const Hero: React.FC<HeroProps> = ({
           {/* Main Box (Dynamic Data Content) */}
           <div
             ref={rightBoxRef}
-            className={`hero-rightbox w-full min-h-0 bg-gradient-to-br from-white/75 via-white/55 to-white/40 backdrop-blur-2xl backdrop-saturate-150 p-4 md:p-6 flex flex-col justify-between shadow-2xl overflow-hidden md:relative md:h-full md:rounded-t-3xl ${
+            className={`hero-rightbox w-full min-h-0 bg-gradient-to-br from-white/75 via-white/55 to-white/40 backdrop-blur-2xl backdrop-saturate-150 p-4 md:p-6 lg:pb-5 flex flex-col justify-between shadow-2xl overflow-hidden md:relative md:h-full md:rounded-t-3xl ${
               mobileExpanded
                 ? "max-md:absolute max-md:inset-0 max-md:z-30 max-md:h-full max-md:rounded-3xl max-md:bg-none max-md:bg-white/90"
                 : "max-md:relative max-md:h-auto max-md:rounded-t-3xl"
@@ -639,7 +647,7 @@ const Hero: React.FC<HeroProps> = ({
                 {getTitleWords(activeOption).map((word, idx) => (
                   <span
                     key={`${activeOption}-${idx}`}
-                    className={`word-item inline-block text-lg md:text-2xl lg:text-xl font-bold tracking-wide ${
+                    className={`word-item inline-block text-base md:text-xl lg:text-lg font-bold tracking-wide ${
                       idx < 2
                         ? "text-zinc-900"
                         : word === "—"
@@ -696,19 +704,19 @@ const Hero: React.FC<HeroProps> = ({
                 mobileExpanded ? "" : "max-md:hidden"
               } ${
                 activeOption === "Works"
-                  ? "min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain custom-scrollbar hero-blue-scroll lg:overflow-hidden"
+                  ? "min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain custom-scrollbar hero-blue-scroll lg:flex lg:flex-col lg:overflow-hidden lg:pb-0"
                   : "min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain custom-scrollbar hero-blue-scroll"
               }`}
             >
               {/* TAB 2: WORKS */}
               {activeOption === "Works" && (
-                <div className="space-y-3 lg:space-y-0 lg:h-full lg:overflow-y-hidden">
+                <div className="space-y-3 lg:space-y-0 lg:flex lg:flex-1 lg:flex-col lg:min-h-0 lg:overflow-y-hidden">
                   {/* < lg: 2-column grid, vertical scroll only.
                       lg and up: horizontal card row; cards stretch to the
                       full height of the box. */}
                   <div
                     ref={setWorksContainer}
-                    className="hero-works-x grid grid-cols-2 gap-3 pb-2 lg:flex lg:h-full lg:items-stretch lg:overflow-x-auto lg:overflow-y-hidden works-scrollbar"
+                    className="hero-works-x grid grid-cols-2 gap-3 pb-2 lg:flex lg:flex-1 lg:min-h-0 lg:items-stretch lg:overflow-x-auto lg:overflow-y-hidden lg:pb-0 works-scrollbar"
                   >
                     {workData.slice(0, 8).map((work) => {
                       const extraCount = work.images.length - 3;
@@ -791,7 +799,7 @@ const Hero: React.FC<HeroProps> = ({
               <div
                 ref={worksTrackRef}
                 onClick={handleTrackClick}
-                className="hidden lg:block relative shrink-0 h-1.5 mb-2 rounded-full bg-black/10 cursor-pointer"
+                className="hidden lg:block absolute left-4 right-4 md:left-6 md:right-6 bottom-2 z-20 h-1.5 rounded-full bg-black/10 cursor-pointer"
               >
                 <div
                   onPointerDown={startThumbDrag}
@@ -805,15 +813,6 @@ const Hero: React.FC<HeroProps> = ({
               </div>
             )}
 
-            {/* Bottom Footer Row inside Right Box */}
-            <div className="pt-3 border-t border-zinc-200 flex items-center justify-between text-xs md:text-sm lg:text-xs text-zinc-500">
-              <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-[#3B82F6] inline-block"></span>
-                <span className="text-zinc-600 font-medium">
-                  Chowdhury Consultants 26+ years
-                </span>
-              </div>
-            </div>
           </div>
         </div>
       </div>

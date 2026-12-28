@@ -12,6 +12,7 @@ const ContactInfoSchema = new mongoose.Schema(
         "https://api.whatsapp.com/send/?phone=8801711426173&text&type=phone_number&app_absent=0",
     },
     buildingImage: { type: String, default: "" },
+    buildingVideo: { type: String, default: "" },
     findUsAddress: {
       type: String,
       default:

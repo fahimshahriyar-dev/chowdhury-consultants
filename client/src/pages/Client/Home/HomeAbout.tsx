@@ -3,6 +3,7 @@ import { gsap } from "gsap";
 import founderImg from "../../../assets/images/Md_Wahab_Hossain_Chowdhury.png";
 import SectionHeader from "../../../components/SectionHeader";
 import { apiRequest } from "../../../utils/api";
+import { HOME_ITEM_ANIMATION_DELAY } from "./animationTiming";
 
 interface AboutProps {
   active?: boolean;
@@ -35,6 +36,7 @@ const HomeAbout = ({
   const boxRef = useRef<HTMLDivElement>(null);
   const imageRef = useRef<HTMLImageElement>(null);
   const paragraphsRef = useRef<HTMLDivElement>(null);
+  const hasBeenActiveRef = useRef(false);
 
   const [isLg, setIsLg] = useState<boolean>(
     typeof window !== "undefined" && window.matchMedia(LG_QUERY).matches,
@@ -47,12 +49,14 @@ const HomeAbout = ({
     name: string;
     role: string;
     image: string;
+    video: string;
     paragraphs: string[];
   }>({
     bullet: "Our founder",
     name: "Md. Wahab Hossain Chowdhury",
     role: "Founder & Managing Partner",
     image: founderImg,
+    video: "",
     paragraphs: [
       "We provide a wide range of professional services to clients in the public, private, and sole proprietorship sectors.",
       "We are committed to providing quality, reliable, and professional services tailored to the needs of our clients. Our aim is to build long-term relationships and help our clients achieve their goals through effective and practical solutions.",
@@ -70,6 +74,7 @@ const HomeAbout = ({
             name: res.companyFounder.name || "Md. Wahab Hossain Chowdhury",
             role: res.companyFounder.role || "Founder & Managing Partner",
             image: res.companyFounder.image || founderImg,
+            video: res.companyFounder.video || "",
             paragraphs:
               res.companyFounder.paragraphs && res.companyFounder.paragraphs.length > 0
                 ? res.companyFounder.paragraphs
@@ -108,7 +113,7 @@ const HomeAbout = ({
       const headerH = headerContainerRef.current?.offsetHeight ?? 140;
       const availH = root.clientHeight - spacer.offsetHeight - headerH;
       const s = Math.min(availW / STAGE_W, availH / STAGE_H);
-      setScale(Math.max(MIN_SCALE, Math.min(1, s)));
+      setScale(Math.max(MIN_SCALE, s));
     };
 
     update();
@@ -184,6 +189,9 @@ const HomeAbout = ({
   }, []);
 
   useLayoutEffect(() => {
+    if (active) hasBeenActiveRef.current = true;
+    if (!active && hasBeenActiveRef.current) return;
+
     const ctx = gsap.context(() => {
       const titleWords = titleRef.current?.querySelectorAll("h1 .word") ?? [];
 
@@ -209,17 +217,19 @@ const HomeAbout = ({
 
       if (!active || !fetchDone) return;
 
-      onAnimationStart?.();
-
       const tl = gsap.timeline({
+        delay: HOME_ITEM_ANIMATION_DELAY,
         defaults: { ease: "power3.out" },
+        onStart: () => {
+          onAnimationStart?.();
+        },
         onComplete: () => {
           onAnimationEnd?.();
         },
       });
 
       // Header bullet point (blue badge) opacity 0 -> 1
-      tl.to(headerBadgeRef.current, { opacity: 1, duration: 0.8 })
+      tl.to(headerBadgeRef.current, { opacity: 1, duration: 0.4 })
 
         // Both word reveal (y: 60 -> 0, opacity: 0 -> 1) and scale (scale: 1.3 -> 1) happen simultaneously WORD-BY-WORD
         .to(
@@ -228,32 +238,32 @@ const HomeAbout = ({
             y: 0,
             opacity: 1,
             scale: 1,
-            duration: 1.1,
-            stagger: 0.14,
+            duration: 0.55,
+            stagger: 0.07,
             ease: "power3.out",
           },
-          "-=0.4",
+          "-=0.2",
         )
-        .to(subtitleRef.current, { y: 0, opacity: 1, duration: 1.1 }, "-=0.8")
+        .to(subtitleRef.current, { y: 0, opacity: 1, duration: 0.55 }, "-=0.4")
 
-        // Left side items stagger bottom to top (y: 50 -> 0, opacity 0 -> 1)
+        // Left side items stagger bottom to top (y: 50 -> 0, opacity: 0 -> 1)
         .to(
           leftItems,
           {
             y: 0,
             opacity: 1,
-            duration: 1.0,
-            stagger: 0.2,
+            duration: 0.5,
+            stagger: 0.1,
             ease: "power3.out",
           },
-          "-=0.8",
+          "-=0.4",
         )
 
         // Right side image box starts at the EXACT SAME TIME as the left side text items ("<")
-        .to(boxRef.current, { y: 0, opacity: 1, duration: 1.4 }, "<")
+        .to(boxRef.current, { y: 0, opacity: 1, duration: 0.7 }, "<")
         .to(
           imageRef.current,
-          { scale: 1, duration: 1.4, ease: "power2.out" },
+          { scale: 1, duration: 0.7, ease: "power2.out" },
           "<",
         );
     }, section1Ref);
@@ -368,12 +378,23 @@ const HomeAbout = ({
                     className="order-1 lg:order-2 w-full max-w-[420px] md:max-w-[500px] aspect-[550/600] lg:aspect-auto lg:w-[550px] lg:max-w-none lg:h-[600px] lg:shrink-0 rounded-3xl overflow-hidden shadow-sm"
                   >
                     <div className="bg-zinc-100 w-full h-full flex items-center justify-center overflow-hidden rounded-3xl">
-                      <img
-                        ref={imageRef}
-                        src={companyData.image || founderImg}
-                        alt={companyData.name}
-                        className="w-full h-full object-cover rounded-3xl"
-                      />
+                      {companyData.video ? (
+                        <video
+                          src={companyData.video}
+                          autoPlay
+                          muted
+                          loop
+                          playsInline
+                          className="w-full h-full object-cover rounded-3xl"
+                        />
+                      ) : (
+                        <img
+                          ref={imageRef}
+                          src={companyData.image || founderImg}
+                          alt={companyData.name}
+                          className="w-full h-full object-cover rounded-3xl"
+                        />
+                      )}
                     </div>
                   </div>
                 </div>

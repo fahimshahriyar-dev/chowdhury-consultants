@@ -1,13 +1,19 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import buildingImg from "../assets/images/building.jpg";
 import { apiRequest } from "../utils/api";
+
+// lg and up: render the footer at a fixed 1920px design width and scale it
+// uniformly with the viewport, so the layout stays identical on every screen.
+const DESIGN_W = 1920;
+const LG_QUERY = "(min-width: 1024px)";
 
 interface ContactData {
   emails: string[];
   phones: string[];
   addresses: string[];
   buildingImage: string;
+  buildingVideo: string;
 }
 
 // Fallback values shown until the database data loads
@@ -18,6 +24,7 @@ const DEFAULT_CONTACT: ContactData = {
     "Eastern Mansion, Room # 3/7 (3rd Floor), 67/9 Pioneer Road, Kakrail, Dhaka-1000",
   ],
   buildingImage: buildingImg,
+  buildingVideo: "",
 };
 
 const Footer = () => {
@@ -35,14 +42,61 @@ const Footer = () => {
               ? res.addresses
               : prev.addresses,
           buildingImage: res.buildingImage || prev.buildingImage,
+          buildingVideo: res.buildingVideo || "",
         }));
       })
       .catch(() => {});
   }, []);
 
-  return (
-    <footer className="w-full bg-[#FEFEFE] px-4 md:px-12 pt-2 pb-4 md:pb-6">
-      <div className="w-full bg-[#F5F5F7] rounded-3xl p-8 md:p-12 flex flex-col justify-between min-h-[320px]">
+  const footerRef = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [isLg, setIsLg] = useState<boolean>(
+    typeof window !== "undefined" && window.matchMedia(LG_QUERY).matches,
+  );
+  const [scale, setScale] = useState(1);
+  const [stageH, setStageH] = useState(0);
+
+  useLayoutEffect(() => {
+    const footer = footerRef.current;
+    if (!footer) return;
+
+    const mq = window.matchMedia(LG_QUERY);
+    const update = () => {
+      setIsLg(mq.matches);
+      if (!mq.matches) {
+        setScale(1);
+        setStageH(0);
+        return;
+      }
+      setScale(Math.max(0.5, footer.clientWidth / DESIGN_W));
+    };
+
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(footer);
+    mq.addEventListener("change", update);
+    window.addEventListener("resize", update);
+    return () => {
+      ro.disconnect();
+      mq.removeEventListener("change", update);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!isLg) return;
+    const stage = stageRef.current;
+    if (!stage) return;
+
+    const measure = () => setStageH(stage.offsetHeight);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(stage);
+    return () => ro.disconnect();
+  }, [isLg]);
+
+  const panel = (
+    <div className="w-full bg-[#F5F5F7] rounded-3xl p-8 md:p-12 flex flex-col justify-between min-h-[320px]">
         {/* Top & Middle Content Grid */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
           {/* Top Left Logo */}
@@ -142,11 +196,22 @@ const Footer = () => {
               </p>
             </div>
             <div className="flex items-start justify-end">
-              <img
-                src={contact.buildingImage || buildingImg}
-                alt="Building"
-                className="w-[270px] h-[320px] object-cover rounded-lg border border-zinc-200"
-              />
+              {contact.buildingVideo ? (
+                <video
+                  src={contact.buildingVideo}
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  className="w-[270px] h-[320px] object-cover rounded-lg border border-zinc-200"
+                />
+              ) : (
+                <img
+                  src={contact.buildingImage || buildingImg}
+                  alt="Building"
+                  className="w-[270px] h-[320px] object-cover rounded-lg border border-zinc-200"
+                />
+              )}
             </div>
           </div>
         </div>
@@ -155,6 +220,31 @@ const Footer = () => {
         <div className="pt-12 mt-8 border-t border-zinc-200/60 flex items-center justify-between text-xs text-zinc-500">
           <p>© 2026 Chowdhury Consultants. All Rights Reserved.</p>
         </div>
+      </div>
+  );
+
+  return (
+    <footer
+      ref={footerRef}
+      className={
+        isLg
+          ? "relative w-full bg-[#FEFEFE] overflow-hidden"
+          : "w-full bg-[#FEFEFE] px-4 md:px-12 pt-2 pb-4 md:pb-6"
+      }
+      style={isLg ? { height: stageH * scale } : undefined}
+    >
+      <div
+        ref={stageRef}
+        className={
+          isLg
+            ? "absolute top-0 left-0 origin-top-left px-12 pt-2 pb-6"
+            : "w-full"
+        }
+        style={
+          isLg ? { width: DESIGN_W, transform: `scale(${scale})` } : undefined
+        }
+      >
+        {panel}
       </div>
     </footer>
   );

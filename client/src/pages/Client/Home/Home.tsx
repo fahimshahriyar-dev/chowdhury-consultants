@@ -11,6 +11,7 @@ import HomeWork from "./HomeWork";
 import HomeService from "./HomeService";
 import HomeCompanies from "./HomeCompanies";
 import Cta from "./Cta";
+import { HOME_ITEM_ANIMATION_DELAY } from "./animationTiming";
 
 interface HeroContent {
   badge: string;
@@ -39,6 +40,7 @@ const Home = () => {
     return true;
   });
   const [activeSection, setActiveSection] = useState<Section>("hero");
+  const [heroAnimationDelay, setHeroAnimationDelay] = useState(0);
   const [hero, setHero] = useState<HeroContent>(DEFAULT_HERO);
   const [loading, setLoading] = useState(true);
   const [heroEntranceActive, setHeroEntranceActive] = useState(!showPreloader);
@@ -83,36 +85,36 @@ const Home = () => {
   const transitionToAbout = () => {
     if (isAnimatingRef.current || activeSection === "about") return;
     isAnimatingRef.current = true;
+    setActiveSection("about");
     if (aboutRef.current) {
       aboutRef.current.scrollTop = 0;
     }
     gsap.to(aboutRef.current, {
       y: "-100%",
-      duration: 1.8,
+      duration: 1.2,
       ease: "power3.inOut",
       onComplete: () => {
         isAnimatingRef.current = false;
-        setActiveSection("about");
       },
     });
     gsap.to(workRef.current, {
       y: "0%",
-      duration: 1.8,
+      duration: 1.2,
       ease: "power3.inOut",
     });
     gsap.to(serviceRef.current, {
       y: "0%",
-      duration: 1.8,
+      duration: 1.2,
       ease: "power3.inOut",
     });
     gsap.to(companiesRef.current, {
       y: "0%",
-      duration: 1.8,
+      duration: 1.2,
       ease: "power3.inOut",
     });
     gsap.to(ctaRef.current, {
       y: "0%",
-      duration: 1.8,
+      duration: 1.2,
       ease: "power3.inOut",
     });
   };
@@ -120,36 +122,36 @@ const Home = () => {
   const transitionToWork = () => {
     if (isAnimatingRef.current || activeSection === "work") return;
     isAnimatingRef.current = true;
+    setActiveSection("work");
     if (workRef.current) {
       workRef.current.scrollTop = 0;
     }
     gsap.to(aboutRef.current, {
       y: "-100%",
-      duration: 1.8,
+      duration: 1.2,
       ease: "power3.inOut",
     });
     gsap.to(workRef.current, {
       y: "-100%",
-      duration: 1.8,
+      duration: 1.2,
       ease: "power3.inOut",
       onComplete: () => {
         isAnimatingRef.current = false;
-        setActiveSection("work");
       },
     });
     gsap.to(serviceRef.current, {
       y: "0%",
-      duration: 1.8,
+      duration: 1.2,
       ease: "power3.inOut",
     });
     gsap.to(companiesRef.current, {
       y: "0%",
-      duration: 1.8,
+      duration: 1.2,
       ease: "power3.inOut",
     });
     gsap.to(ctaRef.current, {
       y: "0%",
-      duration: 1.8,
+      duration: 1.2,
       ease: "power3.inOut",
     });
   };
@@ -157,36 +159,36 @@ const Home = () => {
   const transitionToService = () => {
     if (isAnimatingRef.current || activeSection === "service") return;
     isAnimatingRef.current = true;
+    setActiveSection("service");
     if (serviceRef.current) {
       serviceRef.current.scrollTop = 0;
     }
     gsap.to(aboutRef.current, {
       y: "-100%",
-      duration: 1.8,
+      duration: 1.2,
       ease: "power3.inOut",
     });
     gsap.to(workRef.current, {
       y: "-100%",
-      duration: 1.8,
+      duration: 1.2,
       ease: "power3.inOut",
     });
     gsap.to(serviceRef.current, {
       y: "-100%",
-      duration: 1.8,
+      duration: 1.2,
       ease: "power3.inOut",
       onComplete: () => {
         isAnimatingRef.current = false;
-        setActiveSection("service");
       },
     });
     gsap.to(companiesRef.current, {
       y: "0%",
-      duration: 1.8,
+      duration: 1.2,
       ease: "power3.inOut",
     });
     gsap.to(ctaRef.current, {
       y: "0%",
-      duration: 1.8,
+      duration: 1.2,
       ease: "power3.inOut",
     });
   };
@@ -194,36 +196,36 @@ const Home = () => {
   const transitionToCompanies = () => {
     if (isAnimatingRef.current || activeSection === "companies") return;
     isAnimatingRef.current = true;
+    setActiveSection("companies");
     if (companiesRef.current) {
       companiesRef.current.scrollTop = 0;
     }
     gsap.to(aboutRef.current, {
       y: "-100%",
-      duration: 1.8,
+      duration: 1.2,
       ease: "power3.inOut",
     });
     gsap.to(workRef.current, {
       y: "-100%",
-      duration: 1.8,
+      duration: 1.2,
       ease: "power3.inOut",
     });
     gsap.to(serviceRef.current, {
       y: "-100%",
-      duration: 1.8,
+      duration: 1.2,
       ease: "power3.inOut",
     });
     gsap.to(companiesRef.current, {
       y: "-100%",
-      duration: 1.8,
+      duration: 1.2,
       ease: "power3.inOut",
       onComplete: () => {
         isAnimatingRef.current = false;
-        setActiveSection("companies");
       },
     });
     gsap.to(ctaRef.current, {
       y: "0%",
-      duration: 1.8,
+      duration: 1.2,
       ease: "power3.inOut",
     });
   };
@@ -231,36 +233,36 @@ const Home = () => {
   const transitionToCta = () => {
     if (isAnimatingRef.current || activeSection === "cta") return;
     isAnimatingRef.current = true;
+    setActiveSection("cta");
     if (ctaRef.current) {
       ctaRef.current.scrollTop = 0;
     }
     gsap.to(aboutRef.current, {
       y: "-100%",
-      duration: 1.8,
+      duration: 1.2,
       ease: "power3.inOut",
     });
     gsap.to(workRef.current, {
       y: "-100%",
-      duration: 1.8,
+      duration: 1.2,
       ease: "power3.inOut",
     });
     gsap.to(serviceRef.current, {
       y: "-100%",
-      duration: 1.8,
+      duration: 1.2,
       ease: "power3.inOut",
     });
     gsap.to(companiesRef.current, {
       y: "-100%",
-      duration: 1.8,
+      duration: 1.2,
       ease: "power3.inOut",
     });
     gsap.to(ctaRef.current, {
       y: "-100%",
-      duration: 1.8,
+      duration: 1.2,
       ease: "power3.inOut",
       onComplete: () => {
         isAnimatingRef.current = false;
-        setActiveSection("cta");
       },
     });
   };
@@ -268,33 +270,34 @@ const Home = () => {
   const transitionToHero = () => {
     if (isAnimatingRef.current || activeSection === "hero") return;
     isAnimatingRef.current = true;
+    setHeroAnimationDelay(HOME_ITEM_ANIMATION_DELAY);
+    setActiveSection("hero");
     gsap.to(aboutRef.current, {
       y: "0%",
-      duration: 1.8,
+      duration: 1.2,
       ease: "power3.inOut",
     });
     gsap.to(workRef.current, {
       y: "0%",
-      duration: 1.8,
+      duration: 1.2,
       ease: "power3.inOut",
     });
     gsap.to(serviceRef.current, {
       y: "0%",
-      duration: 1.8,
+      duration: 1.2,
       ease: "power3.inOut",
     });
     gsap.to(companiesRef.current, {
       y: "0%",
-      duration: 1.8,
+      duration: 1.2,
       ease: "power3.inOut",
     });
     gsap.to(ctaRef.current, {
       y: "0%",
-      duration: 1.8,
+      duration: 1.2,
       ease: "power3.inOut",
       onComplete: () => {
         isAnimatingRef.current = false;
-        setActiveSection("hero");
       },
     });
   };
@@ -500,6 +503,7 @@ const Home = () => {
       <div id="hero-section" className="w-full h-full">
         <Hero
           active={activeSection === "hero" && heroEntranceActive}
+          animationDelay={heroAnimationDelay}
           badge={hero.badge}
           title={hero.title}
           subtitle={hero.subtitle}

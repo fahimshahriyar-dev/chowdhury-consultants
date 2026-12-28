@@ -2,13 +2,37 @@ import express from "express";
 import multer from "multer";
 import ContactInfo from "../models/ContactInfo.js";
 import { authenticateToken } from "../middleware/auth.js";
-import { uploadToCloudinary } from "../config/cloudinary.js";
+import {
+  uploadToCloudinary,
+  uploadVideoToCloudinary,
+} from "../config/cloudinary.js";
 
 const router = express.Router();
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 10 * 1024 * 1024 },
+  limits: { fileSize: 100 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    if (file.fieldname === "buildingVideo") {
+      if (file.mimetype.startsWith("video/")) return cb(null, true);
+      return cb(new Error("Only video files are allowed for the buildingVideo field."));
+    }
+    if (file.fieldname === "buildingImage") {
+      if (file.mimetype.startsWith("image/")) return cb(null, true);
+      return cb(new Error("Only image files are allowed for the buildingImage field."));
+    }
+    cb(new Error("Unexpected file field."));
+  },
 });
+
+const mediaUpload = upload.fields([
+  { name: "buildingImage", maxCount: 1 },
+  { name: "buildingVideo", maxCount: 1 },
+]);
+
+const getMediaFile = (req, field) => {
+  const files = req.files;
+  return files && files[field] && files[field][0] ? files[field][0] : null;
+};
 
 const seedDefaultContact = async () => {
   let contact = await ContactInfo.findOne();
@@ -23,6 +47,7 @@ const seedDefaultContact = async () => {
       whatsappUrl:
         "https://api.whatsapp.com/send/?phone=8801711426173&text&type=phone_number&app_absent=0",
       buildingImage: "",
+      buildingVideo: "",
       findUsAddress:
         "Eastern Mansion, Room # 3/7 (3rd Floor), 67/9 Pioneer Road, Kakrail, Dhaka-1000",
     });
@@ -44,7 +69,7 @@ router.get("/", async (req, res) => {
 router.put(
   "/",
   authenticateToken,
-  upload.single("buildingImage"),
+  mediaUpload,
   async (req, res) => {
     try {
       const contact = await seedDefaultContact();
@@ -72,11 +97,20 @@ router.put(
       if (whatsappUrl !== undefined) contact.whatsappUrl = whatsappUrl;
       if (findUsAddress !== undefined) contact.findUsAddress = findUsAddress;
 
-      if (req.file) {
-        const uploadRes = await uploadToCloudinary(req.file.buffer, "contact");
+      const imageFile = getMediaFile(req, "buildingImage");
+      if (imageFile) {
+        const uploadRes = await uploadToCloudinary(imageFile.buffer, "contact");
         contact.buildingImage = uploadRes.secure_url;
       } else if (req.body.imageUrl !== undefined) {
         contact.buildingImage = req.body.imageUrl;
+      }
+
+      const videoFile = getMediaFile(req, "buildingVideo");
+      if (videoFile) {
+        const uploadRes = await uploadVideoToCloudinary(videoFile.buffer, "contact");
+        contact.buildingVideo = uploadRes.secure_url;
+      } else if (req.body.videoUrl !== undefined) {
+        contact.buildingVideo = req.body.videoUrl;
       }
 
       await contact.save();

@@ -1,21 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import { gsap } from "gsap";
-import {
-  Globe,
-  Layers,
-  ChartPie,
-  Landmark,
-  Pill,
-  Shirt,
-  Building2,
-  Earth,
-  CircleEllipsis,
-  ArrowRight,
-  X,
-} from "lucide-react";
 import SectionHeader from "../../../components/SectionHeader";
 import { apiRequest } from "../../../utils/api";
+import { HOME_ITEM_ANIMATION_DELAY } from "./animationTiming";
 
 interface HomeCompaniesProps {
   active?: boolean;
@@ -25,22 +12,16 @@ interface HomeCompaniesProps {
   onAnimationEnd?: () => void;
 }
 
-interface CompanyBox {
+interface Category {
   id: number;
   title: string;
-  icon: React.ReactNode;
   companies: string[];
-  /** Grid placement classes for the bento layout (lg and up only) */
-  gridClass: string;
 }
 
-const iconClass = "w-4 h-4 lg:w-5 lg:h-5 text-[#3B82F6] flex-shrink-0 mt-px";
-
-const boxes: CompanyBox[] = [
+const categories: Category[] = [
   {
     id: 1,
     title: "Multinational Companies",
-    icon: <Globe className={iconClass} />,
     companies: [
       "Grameen Phone Ltd.",
       "Grameenphone IT Ltd.",
@@ -53,13 +34,10 @@ const boxes: CompanyBox[] = [
       "Grameen Anergy Limited",
       "Grameen Shakti",
     ],
-    // Box 1 - top left, short
-    gridClass: "lg:col-start-1 lg:col-span-4 lg:row-start-1",
   },
   {
     id: 2,
     title: "Group Companies",
-    icon: <Layers className={iconClass} />,
     companies: [
       "Baly Group of Company",
       "Nur & Nahar Group of Company",
@@ -72,13 +50,10 @@ const boxes: CompanyBox[] = [
       "Lucky Group of Company",
       "Shamoli Garments Ltd. Group of Company",
     ],
-    // Box 2 - top, next to Box 1, short
-    gridClass: "lg:col-start-5 lg:col-span-4 lg:row-start-1",
   },
   {
     id: 3,
     title: "100% Foreign Shareholder Company",
-    icon: <ChartPie className={iconClass} />,
     companies: [
       "The Delegation of European Union",
       "Fullcharm Fashions Knitwear Ltd.",
@@ -91,13 +66,10 @@ const boxes: CompanyBox[] = [
       "Pacific Rim Logistics Ltd.",
       "Orient Global Services Ltd.",
     ],
-    // Box 3 - top right, tall (row 1 + row 2)
-    gridClass: "lg:col-start-9 lg:col-span-2 lg:row-start-1 lg:row-span-2",
   },
   {
     id: 4,
     title: "100% Foreign Liaison Office",
-    icon: <Landmark className={iconClass} />,
     companies: [
       "Triton Textile Limited",
       "VF Asia Limited",
@@ -110,13 +82,10 @@ const boxes: CompanyBox[] = [
       "H&M Hennes & Mauritz Overseas Ltd.",
       "Marks & Spencer Asia Ltd.",
     ],
-    // Box 4 - far top right, tall (row 1 + row 2)
-    gridClass: "lg:col-start-11 lg:col-span-2 lg:row-start-1 lg:row-span-2",
   },
   {
     id: 5,
     title: "Pharmaceuticals Companies",
-    icon: <Pill className={iconClass} />,
     companies: [
       "Rephco Pharmaceuticals Ltd.",
       "Sanofi Aventis Limited",
@@ -128,13 +97,10 @@ const boxes: CompanyBox[] = [
       "Beximco Pharmaceuticals Ltd.",
       "Incepta Pharmaceuticals Ltd.",
     ],
-    // Box 5 - left, tall (row 2 + row 3)
-    gridClass: "lg:col-start-1 lg:col-span-2 lg:row-start-2 lg:row-span-2",
   },
   {
     id: 6,
     title: "100% Export Oriented Garments Companies",
-    icon: <Shirt className={iconClass} />,
     companies: [
       "ASRO Fashion Limited",
       "Doel House Limited",
@@ -147,13 +113,10 @@ const boxes: CompanyBox[] = [
       "Sungarh Textile Ltd.",
       "Envoy Textiles Limited",
     ],
-    // Box 6 - next to Box 5, tall (row 2 + row 3)
-    gridClass: "lg:col-start-3 lg:col-span-2 lg:row-start-2 lg:row-span-2",
   },
   {
     id: 7,
     title: "Developers Companies",
-    icon: <Building2 className={iconClass} />,
     companies: [
       "Jaas Proprieties Limited",
       "Mystical Properties Limited",
@@ -165,13 +128,10 @@ const boxes: CompanyBox[] = [
       "Sheltech (Pvt.) Ltd.",
       "Navana Real Estate Ltd.",
     ],
-    // Box 7 - middle, short (row 2 only)
-    gridClass: "lg:col-start-5 lg:col-span-4 lg:row-start-2",
   },
   {
     id: 8,
     title: "100% Foreign Based Companies",
-    icon: <Earth className={iconClass} />,
     companies: [
       "Nokia Dhaka Ltd.",
       "Hop Lun (Bangladesh) Ltd.",
@@ -184,13 +144,10 @@ const boxes: CompanyBox[] = [
       "Broadcast Worldwide Ltd.",
       "TVS Interconnect Systems Ltd.",
     ],
-    // Box 8 - bottom, under Box 7, short
-    gridClass: "lg:col-start-5 lg:col-span-4 lg:row-start-3",
   },
   {
     id: 9,
     title: "Others Companies",
-    icon: <CircleEllipsis className={iconClass} />,
     companies: [
       "Cross World Limited",
       "Cross World Power Limited",
@@ -203,69 +160,182 @@ const boxes: CompanyBox[] = [
       "United Power Generation & Distribution Ltd.",
       "Brac Bank Ltd.",
     ],
-    // Box 9 - bottom right, short
-    gridClass: "lg:col-start-9 lg:col-span-4 lg:row-start-3",
   },
 ];
 
-// < lg : every box has a fixed height and they are stacked one by one.
-// lg+  : the boxes fill the bento grid cells.
-const boxClass =
-  "cmp-box relative bg-[#F6F7F7] rounded-lg border border-transparent hover:border-zinc-200 transition-colors flex flex-col p-3 md:p-3.5 overflow-hidden h-[220px] md:h-[320px] shrink-0 lg:h-auto lg:shrink";
+const LG_QUERY = "(min-width: 1024px)";
 
-interface CompanyCardProps {
-  box: CompanyBox;
-  onSeeAll: (box: CompanyBox) => void;
+function Names({ names }: { names: string[] }) {
+  return (
+    <ul className="grid content-start gap-x-8 md:grid-cols-2">
+      {names.map((name, i) => (
+        <li
+          key={i}
+          className="border-b border-zinc-200 py-2.5 lg:py-[1.4vh] text-sm md:text-lg lg:text-[clamp(14px,2.1vh,19px)]"
+        >
+          {name}
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 /**
- * One bento box. Every company chip is rendered, the box clips the overflow,
- * and a full-width "See all" button sits centered at the bottom with a
- * gradient so the chips fade out behind it.
+ * lg+  : category list on the left, names of the selected one on the right.
+ * < lg : the names open under the selected category.
  */
-const CompanyCard = ({ box, onSeeAll }: CompanyCardProps) => (
-  <div data-box className={`${boxClass} ${box.gridClass}`}>
-    <div className="flex items-start gap-1.5 min-w-0">
-      {box.icon}
-      <h3 className="cmp-box-title text-sm md:text-xl lg:text-[15px] font-bold text-black tracking-tight leading-tight flex flex-wrap gap-x-1.5">
-        {box.title.split(" ").map((word, i) => (
-          <span key={i} className="inline-block">
-            <span className="box-word inline-block will-change-transform">
-              {word}
-            </span>
-          </span>
-        ))}
-      </h3>
-    </div>
+function CompanyIndex({ items }: { items: Category[] }) {
+  const [activeId, setActiveId] = useState(items[0]?.id);
+  const current = items.find((c) => c.id === activeId) ?? items[0];
+  const index = items.findIndex((c) => c.id === current?.id);
 
-    {/* All options - clipped by the box (overflow hidden) */}
-    <div className="cmp-chips flex flex-wrap content-start gap-1.5 mt-2.5 flex-1 min-h-0 overflow-hidden">
-      {box.companies.map((name, i) => (
-        <span
-          key={i}
-          className="cmp-chip inline-flex items-center gap-1.5 bg-white/95 hover:bg-white text-zinc-700 hover:text-zinc-900 rounded-full px-2.5 py-1 md:px-3.5 md:py-1.5 lg:px-2.5 lg:py-1 text-xs sm:text-[12.5px] md:text-[17px] lg:text-[12.5px] font-medium border border-zinc-200/70 hover:border-[#3B82F6]/40 shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:shadow-[0_2px_8px_rgba(59,130,246,0.12)] transition-all duration-200 max-w-full leading-snug group/tag cursor-default"
-        >
-          <span className="w-1.5 h-1.5 rounded-full bg-gradient-to-r from-[#3B82F6] to-[#2563EB] flex-shrink-0 group-hover/tag:scale-125 transition-transform" />
-          <span className="truncate">{name}</span>
-        </span>
-      ))}
-    </div>
+  const panelRef = useRef<HTMLDivElement>(null);
+  const dirRef = useRef(0); // 1 = next, -1 = previous
+  const busyRef = useRef(false);
 
-    {/* Fade + full-width See all button, pinned to the bottom of the box */}
-    <div className="absolute inset-x-0 bottom-0 pt-[38px] bg-gradient-to-t from-[#F6F7F7] from-35% via-[#F6F7F7]/90 via-65% to-transparent">
-      <button
-        type="button"
-        onClick={() => onSeeAll(box)}
-        className="cmp-seeall w-full py-3 flex items-center justify-center gap-1.5 text-xs md:text-lg lg:text-sm font-semibold text-black group cursor-pointer"
-      >
-        See all
-        <ArrowRight className="w-3.5 h-3.5 text-zinc-400 group-hover:text-[#3B82F6] group-hover:translate-x-0.5 transition-all" />
-      </button>
-    </div>
-  </div>
-);
+  const goTo = (i: number) => {
+    const next = items[i];
+    if (!next || next.id === current?.id || busyRef.current) return;
 
-const LG_QUERY = "(min-width: 1024px)";
+    const panel = panelRef.current;
+    // Phones / tablets: no side panel, so just open the list
+    if (!panel || !window.matchMedia(LG_QUERY).matches) {
+      dirRef.current = 0;
+      setActiveId(next.id);
+      return;
+    }
+
+    busyRef.current = true;
+    dirRef.current = i > index ? 1 : -1;
+    // 1. old box slides out
+    gsap.to(panel, {
+      y: -120 * dirRef.current,
+      opacity: 0,
+      duration: 0.175,
+      ease: "power2.inOut",
+      onComplete: () => setActiveId(next.id),
+    });
+  };
+
+  // 2. new box slides in, then its title and names rise
+  useLayoutEffect(() => {
+    const panel = panelRef.current;
+    const dir = dirRef.current;
+    if (!panel || !dir) return;
+
+    const list = panel.querySelector("[data-scroll]");
+    if (list) list.scrollTop = 0;
+
+    const tl = gsap.timeline({
+      defaults: { ease: "power3.out" },
+      onComplete: () => {
+        busyRef.current = false;
+      },
+    });
+    tl.fromTo(
+      panel,
+      { y: 120 * dir, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.225 },
+    )
+      .fromTo(
+        panel.querySelectorAll(".panel-word"),
+        { y: 20, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.15, stagger: 0.02 },
+        "-=0.125",
+      )
+      .fromTo(
+        panel.querySelectorAll("li"),
+        { y: 30, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.2, stagger: 0.025 },
+        "-=0.075",
+      );
+
+    return () => {
+      tl.kill();
+      busyRef.current = false;
+    };
+  }, [activeId]);
+
+  return (
+    <div className="grid w-full lg:h-full lg:grid-cols-12 lg:grid-rows-[minmax(0,1fr)] lg:gap-10">
+      <div className="flex flex-col lg:col-span-5 lg:min-h-0">
+        {items.map((item) => {
+          const selected = item.id === current?.id;
+          return (
+            <div
+              key={item.id}
+              data-box
+              className={`flex flex-col border-b lg:flex-1 lg:min-h-0 ${
+                selected ? "border-[#3B82F6]" : "border-zinc-200"
+              }`}
+            >
+              <button
+                type="button"
+                aria-expanded={selected}
+                onClick={() => goTo(items.indexOf(item))}
+                className={`flex h-full w-full items-center justify-between gap-4 py-3 lg:py-0 text-left cursor-pointer transition-colors ${
+                  selected
+                    ? "text-[#0B1F3A]"
+                    : "text-zinc-400 hover:text-[#0B1F3A]"
+                }`}
+              >
+                <h3 className="flex flex-wrap gap-x-1.5 text-lg md:text-2xl lg:text-[clamp(15px,2.6vh,25px)] font-semibold tracking-tight leading-tight">
+                  {item.title.split(" ").map((word, i) => (
+                    <span key={i} className="inline-block">
+                      <span className="box-word inline-block">{word}</span>
+                    </span>
+                  ))}
+                </h3>
+                {/* Blue bar marks the selected category */}
+                <span
+                  className={`h-[3px] shrink-0 bg-[#3B82F6] transition-all duration-300 ${
+                    selected ? "w-12" : "w-0"
+                  }`}
+                />
+              </button>
+
+              {selected && (
+                <div className="lg:hidden mb-3 rounded-2xl bg-[#F6F7F7] px-4 py-2 text-[#0B1F3A]">
+                  <Names names={item.companies} />
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      {current && (
+        <div data-box className="hidden lg:block lg:col-span-7 min-h-0">
+          <div className="h-full cursor-default">
+            <div
+              ref={panelRef}
+              className="flex h-full flex-col rounded-3xl bg-[#F6F7F7] text-[#0B1F3A] p-8 xl:p-10"
+            >
+              <div className="flex items-end justify-between gap-6 pb-4">
+                <p className="flex flex-wrap gap-x-1.5 text-2xl font-light leading-tight">
+                  {current.title.split(" ").map((word, i) => (
+                    <span
+                      key={`${current.id}-${i}`}
+                      className="panel-word inline-block"
+                    >
+                      {word}
+                    </span>
+                  ))}
+                </p>
+                <p className="text-6xl font-light leading-none tabular-nums text-[#3B82F6]">
+                  {current.companies.length}
+                </p>
+              </div>
+              <div data-scroll className="min-h-0 flex-1 overflow-y-auto">
+                <Names key={current.id} names={current.companies} />
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
 
 const HomeCompanies = ({
   active = false,
@@ -274,24 +344,22 @@ const HomeCompanies = ({
   onAnimationStart,
   onAnimationEnd,
 }: HomeCompaniesProps) => {
-  const [selectedCategory, setSelectedCategory] = useState<CompanyBox | null>(
-    null,
-  );
-  const [companyBoxes, setCompanyBoxes] = useState<CompanyBox[]>(boxes);
+  const [items, setItems] = useState<Category[]>(categories);
 
   useEffect(() => {
     apiRequest("/clients")
       .then((data: any[]) => {
         if (data && data.length > 0) {
-          setCompanyBoxes((prev) =>
-            prev.map((b, idx) => {
-              const matched = data.find(
-                (d) => d.title.toLowerCase() === b.title.toLowerCase()
-              ) || data[idx];
+          setItems((prev) =>
+            prev.map((c, idx) => {
+              const matched =
+                data.find(
+                  (d) => d.title.toLowerCase() === c.title.toLowerCase(),
+                ) || data[idx];
               return matched
-                ? { ...b, companies: matched.companies || b.companies }
-                : b;
-            })
+                ? { ...c, companies: matched.companies || c.companies }
+                : c;
+            }),
           );
         }
       })
@@ -302,13 +370,17 @@ const HomeCompanies = ({
   const section1Ref = useRef<HTMLElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const headerBadgeRef = useRef<HTMLDivElement>(null);
-  const gridRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const hasBeenActiveRef = useRef(false);
 
   useLayoutEffect(() => {
+    if (active) hasBeenActiveRef.current = true;
+    if (!active && hasBeenActiveRef.current) return;
+
     const ctx = gsap.context(() => {
       const titleWords = titleRef.current?.querySelectorAll("h1 .word") ?? [];
-      const boxElements = gridRef.current
-        ? Array.from(gridRef.current.querySelectorAll("[data-box]")).sort(
+      const boxElements = listRef.current
+        ? Array.from(listRef.current.querySelectorAll("[data-box]")).sort(
             (a, b) => {
               const rectA = a.getBoundingClientRect();
               const rectB = b.getBoundingClientRect();
@@ -316,12 +388,10 @@ const HomeCompanies = ({
             },
           )
         : [];
-      const boxTitleWords = boxElements.flatMap((box) =>
-        Array.from(box.querySelectorAll(".box-word")),
-      );
       const boxTitlesByBox = boxElements.map((box) =>
         Array.from(box.querySelectorAll(".box-word")),
       );
+      const boxTitleWords = boxTitlesByBox.flat();
 
       // Initial state matching HomeService
       gsap.set(headerBadgeRef.current, { opacity: 0 });
@@ -331,67 +401,45 @@ const HomeCompanies = ({
         scale: 1.3,
         transformOrigin: "center center",
       });
-
       if (boxElements.length > 0) {
         gsap.set(boxElements, { y: 60, opacity: 0 });
       }
-
       if (boxTitleWords.length > 0) {
         gsap.set(boxTitleWords, { y: 16, opacity: 0 });
       }
 
       if (!active) return;
 
-      onAnimationStart?.();
-
       const tl = gsap.timeline({
+        delay: HOME_ITEM_ANIMATION_DELAY,
         defaults: { ease: "power3.out" },
+        onStart: () => {
+          onAnimationStart?.();
+        },
         onComplete: () => {
           onAnimationEnd?.();
         },
       });
 
-      // 1. blue badge fade in
-      tl.to(headerBadgeRef.current, { opacity: 1, duration: 0.8 })
-        // 2. Title word by word entrance (matching HomeService exactly)
+      tl.to(headerBadgeRef.current, { opacity: 1, duration: 0.4 })
         .to(
           titleWords,
-          {
-            y: 0,
-            opacity: 1,
-            scale: 1,
-            duration: 1.1,
-            stagger: 0.14,
-            ease: "power3.out",
-          },
-          "-=0.4",
+          { y: 0, opacity: 1, scale: 1, duration: 0.55, stagger: 0.07 },
+          "-=0.2",
         )
-        // 3. Boxes appear top boxes first; each box's title reveals
-        // word by word as soon as its box starts to appear
-        .addLabel("boxes", "-=0.5")
+        .addLabel("boxes", "-=0.25")
         .to(
           boxElements,
-          {
-            y: 0,
-            opacity: 1,
-            duration: 1.0,
-            stagger: 0.12,
-            ease: "power3.out",
-          },
+          { y: 0, opacity: 1, duration: 0.5, stagger: 0.06 },
           "boxes",
         );
 
       boxTitlesByBox.forEach((words, i) => {
+        if (words.length === 0) return;
         tl.to(
           words,
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.45,
-            stagger: 0.06,
-            ease: "power3.out",
-          },
-          `boxes+=${i * 0.12 + 0.15}`,
+          { y: 0, opacity: 1, duration: 0.225, stagger: 0.03 },
+          `boxes+=${i * 0.06 + 0.075}`,
         );
       });
     }, section1Ref);
@@ -399,11 +447,10 @@ const HomeCompanies = ({
     return () => ctx.revert();
   }, [active]);
 
-  // Wheel // touch handling.
-  // lg+  : any wheel moves to the previous // next page (as before).
-  // < lg : the page scrolls vertically (boxes are stacked). Events are kept
-  //        away from the parent pager while the content can still scroll, and
-  //        only change the page once the scroll reaches the very top // bottom.
+  // Wheel / touch handling.
+  // lg+  : the wheel moves to the previous / next page.
+  // < lg : the page scrolls vertically and only changes page once the scroll
+  //        reaches the very top / bottom.
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
@@ -419,11 +466,21 @@ const HomeCompanies = ({
     };
 
     const handleWheel = (e: WheelEvent) => {
+      // Let the company panel scroll first if its names don't all fit
+      const list = (e.target as HTMLElement).closest("[data-scroll]");
+      if (list) {
+        const canScroll =
+          e.deltaY > 0
+            ? list.scrollTop + list.clientHeight < list.scrollHeight - 1
+            : list.scrollTop > 1;
+        if (canScroll) {
+          e.stopPropagation();
+          return;
+        }
+      }
+
       if (isScrollMode()) {
-        const scrollingDown = e.deltaY > 0;
-        // Content can still scroll in that direction -> let it scroll and
-        // keep the parent pager from reacting
-        if (scrollingDown ? !atBottom() : !atTop()) {
+        if (e.deltaY > 0 ? !atBottom() : !atTop()) {
           e.stopPropagation();
           return;
         }
@@ -451,13 +508,11 @@ const HomeCompanies = ({
       startAtBottom = atBottom();
     };
 
-    // While the content can scroll in the swipe direction, the parent must not
-    // see the gesture (it may call preventDefault and block native scrolling).
     const handleTouchMove = (e: TouchEvent) => {
       if (!isScrollMode()) return;
       const diff = touchStartY - e.touches[0].clientY;
-      if (diff > 0 && !atBottom()) e.stopPropagation(); /// content scrolls down
-      else if (diff < 0 && !atTop()) e.stopPropagation(); /// content scrolls up
+      if (diff > 0 && !atBottom()) e.stopPropagation();
+      else if (diff < 0 && !atTop()) e.stopPropagation();
     };
 
     const handleTouchEnd = (e: TouchEvent) => {
@@ -488,29 +543,16 @@ const HomeCompanies = ({
       className="cmp-root relative w-full h-dvh overflow-y-auto overflow-x-hidden overscroll-contain lg:overflow-hidden touch-pan-y bg-[#FEFEFE] pb-10 lg:pb-8 px-4 md:px-12 lg:px-20 flex flex-col"
       style={{ paddingTop: "calc(var(--navbar-h) + var(--bullet-gap))" }}
     >
-      {/* lg screens with a short viewport (e.g. MacBook Air): tighter spacing,
-          but larger text than before so it stays readable. */}
+      {/* Tighter header on short lg screens */}
       <style>{`
         @media (min-width: 1024px) and (max-height: 820px) {
           .cmp-root { padding-bottom: 14px !important; }
           .cmp-header { padding-bottom: 4px !important; }
           .cmp-badge { margin-bottom: 2px !important; font-size: 15px !important; }
           .cmp-title { font-size: 42px !important; }
-          .cmp-grid { gap: 12px !important; padding-top: 4px !important; padding-bottom: 0 !important; }
-          .cmp-box { padding: 10px 12px !important; }
-          .cmp-box-title { font-size: 16px !important; }
-          .cmp-chips { gap: 5px !important; margin-top: 8px !important; }
-          .cmp-chip { font-size: 13px !important; padding: 3px 10px !important; }
-          .cmp-seeall { padding-top: 8px !important; padding-bottom: 8px !important; font-size: 14px !important; }
         }
         @media (min-width: 1024px) and (max-height: 700px) {
           .cmp-title { font-size: 34px !important; }
-          .cmp-grid { gap: 10px !important; }
-          .cmp-box { padding: 8px 10px !important; }
-          .cmp-box-title { font-size: 14.5px !important; }
-          .cmp-chips { gap: 4px !important; margin-top: 6px !important; }
-          .cmp-chip { font-size: 12px !important; padding: 2px 9px !important; }
-          .cmp-seeall { padding-top: 6px !important; padding-bottom: 6px !important; font-size: 13px !important; }
         }
       `}</style>
 
@@ -518,7 +560,6 @@ const HomeCompanies = ({
         ref={section1Ref}
         className="container mx-auto max-w-[1400px] flex flex-col shrink-0 lg:shrink lg:h-full"
       >
-        {/* Header - Matching HomeService animation & layout */}
         <SectionHeader
           animate={false}
           bullet="Trusted connections"
@@ -528,72 +569,10 @@ const HomeCompanies = ({
           className="cmp-header pb-4 flex-shrink-0"
         />
 
-        {/* < lg : boxes stacked one by one (page scrolls in Y)
-            lg+  : bento grid matching the reference image */}
-        <div
-          ref={gridRef}
-          className="cmp-grid w-full flex flex-col gap-3 md:gap-4 pt-2 pb-4 lg:grid lg:grid-cols-12 lg:gap-[18px] lg:flex-1 lg:min-h-0 lg:grid-rows-[4fr_3fr_4fr]"
-        >
-          {companyBoxes.map((box) => (
-            <CompanyCard
-              key={box.id}
-              box={box}
-              onSeeAll={setSelectedCategory}
-            />
-          ))}
+        <div ref={listRef} className="w-full pt-2 pb-4 lg:flex-1 lg:min-h-0">
+          <CompanyIndex items={items} />
         </div>
       </section>
-
-      {/* Company Details Popup Modal — rendered in a portal so it covers the navbar */}
-      {selectedCategory &&
-        createPortal(
-          <div
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200"
-            style={{ zIndex: 9999 }}
-            onClick={() => setSelectedCategory(null)}
-          >
-            <div
-              className="bg-white rounded-3xl p-6 md:p-8 max-w-xl w-full max-h-[80vh] flex flex-col shadow-2xl relative overflow-hidden animate-in zoom-in-95 duration-200"
-              onClick={(e) => e.stopPropagation()}
-            >
-              {/* Modal Header */}
-              <div className="flex items-center justify-between pb-4 border-b border-zinc-100">
-                <div className="flex items-center gap-2.5">
-                  {selectedCategory.icon}
-                  <h3 className="text-lg md:text-xl font-bold text-black tracking-tight">
-                    {selectedCategory.title}
-                  </h3>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setSelectedCategory(null)}
-                  className="w-9 h-9 rounded-full bg-zinc-100 flex items-center justify-center text-zinc-500 hover:text-black hover:bg-zinc-200 transition-colors cursor-pointer"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              {/* Modal Body */}
-              <div className="flex-1 overflow-y-auto py-5 px-1">
-                <p className="text-xs text-zinc-400 mb-3 font-medium">
-                  {selectedCategory.companies.length} Total Companies:
-                </p>
-                <div className="flex flex-col gap-2">
-                  {selectedCategory.companies.map((comp, idx) => (
-                    <div
-                      key={idx}
-                      className="p-3 rounded-xl bg-zinc-50 border border-zinc-100 text-sm md:text-lg font-medium text-zinc-800 flex items-center gap-2.5"
-                    >
-                      <span className="w-2 h-2 rounded-full bg-[#3B82F6] flex-shrink-0" />
-                      <span>{comp}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>,
-          document.body,
-        )}
     </div>
   );
 };

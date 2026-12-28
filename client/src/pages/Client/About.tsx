@@ -18,6 +18,7 @@ interface Member {
   badge: string;
   name: string;
   image: string | null;
+  video?: string | null;
   // sectionBadge: blue bullet text above the paragraphs
   sectionBadge?: string;
   firmInfo?: { name: string; established: string };
@@ -193,7 +194,7 @@ const useStageScale = (
       const headerH = headerRef.current?.offsetHeight ?? 140;
       const availH = root.clientHeight - spacer.offsetHeight - headerH;
       const s = Math.min(availW / STAGE_W, availH / STAGE_H);
-      setScale(Math.max(MIN_SCALE, Math.min(1, s)));
+      setScale(Math.max(MIN_SCALE, s));
     };
 
     update();
@@ -357,32 +358,32 @@ const MemberSection = ({ member, isActive }: MemberSectionProps) => {
 
       const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
 
-      tl.to(headerBadgeRef.current, { opacity: 1, duration: 0.8 }).to(
+      tl.to(headerBadgeRef.current, { opacity: 1, duration: 0.4 }).to(
         titleWords,
         {
           y: 0,
           opacity: 1,
           scale: 1,
-          duration: 1.1,
-          stagger: 0.14,
+          duration: 0.55,
+          stagger: 0.07,
           ease: "power3.out",
         },
-        "-=0.4",
+        "-=0.2",
       );
 
-      tl.to(boxRef.current, { y: 0, opacity: 1, duration: 1.4 }, "-=0.6");
+      tl.to(boxRef.current, { y: 0, opacity: 1, duration: 0.7 }, "-=0.3");
       if (imageRef.current) {
         tl.to(
           imageRef.current,
-          { scale: 1, duration: 1.4, ease: "power2.out" },
+          { scale: 1, duration: 0.7, ease: "power2.out" },
           "<",
         );
       }
 
       tl.to(
         leftItems,
-        { y: 0, opacity: 1, duration: 0.7, stagger: 0.25, ease: "power3.out" },
-        "-=0.9",
+        { y: 0, opacity: 1, duration: 0.35, stagger: 0.125, ease: "power3.out" },
+        "-=0.45",
       );
     }, sectionRef);
 
@@ -409,7 +410,16 @@ const MemberSection = ({ member, isActive }: MemberSectionProps) => {
           } w-full max-w-[420px] md:max-w-[500px] aspect-[550/600] lg:aspect-auto lg:w-[550px] lg:max-w-none lg:h-[600px] lg:shrink-0 rounded-3xl overflow-hidden shadow-sm`}
         >
           <div className="bg-zinc-100 w-full h-full flex items-center justify-center overflow-hidden rounded-3xl">
-            {member.image ? (
+            {member.video ? (
+              <video
+                src={member.video}
+                autoPlay
+                muted
+                loop
+                playsInline
+                className="w-full h-full object-cover rounded-3xl"
+              />
+            ) : member.image ? (
               <img
                 ref={imageRef}
                 src={member.image}
@@ -497,6 +507,7 @@ interface SliderPerson {
   name: string;
   sectionBadge: string;
   image: string | null;
+  video?: string | null;
   paragraphs: string[];
 }
 
@@ -687,29 +698,29 @@ const SliderSection = ({ badgeTitle, items, isActive }: SliderSectionProps) => {
       const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
 
       // 1. Badge & Title
-      tl.to(headerBadgeRef.current, { opacity: 1, duration: 0.8 }).to(
+      tl.to(headerBadgeRef.current, { opacity: 1, duration: 0.4 }).to(
         titleWords,
         {
           y: 0,
           opacity: 1,
           scale: 1,
-          duration: 1.1,
-          stagger: 0.14,
+          duration: 0.55,
+          stagger: 0.07,
           ease: "power3.out",
         },
-        "-=0.4",
+        "-=0.2",
       );
 
       // 2. Main big box (largest) comes from bottom to top first
       tl.to(
         boxRef.current,
-        { y: 0, opacity: 1, duration: 1.2, ease: "power3.out" },
-        "-=0.6",
+        { y: 0, opacity: 1, duration: 0.6, ease: "power3.out" },
+        "-=0.3",
       );
       if (imageRef.current) {
         tl.to(
           imageRef.current,
-          { scale: 1, duration: 1.2, ease: "power2.out" },
+          { scale: 1, duration: 0.6, ease: "power2.out" },
           "<",
         );
       }
@@ -723,19 +734,19 @@ const SliderSection = ({ badgeTitle, items, isActive }: SliderSectionProps) => {
           {
             y: 0,
             opacity: 1,
-            duration: 1.0,
-            stagger: 0.18,
+            duration: 0.5,
+            stagger: 0.09,
             ease: "power3.out",
           },
-          "-=0.7",
+          "-=0.35",
         );
       }
 
       // 4. Right side text details
       tl.to(
         rightItems,
-        { y: 0, opacity: 1, duration: 1.0, stagger: 0.2, ease: "power3.out" },
-        "-=0.8",
+        { y: 0, opacity: 1, duration: 0.5, stagger: 0.1, ease: "power3.out" },
+        "-=0.4",
       );
     }, sectionRef);
 
@@ -755,7 +766,7 @@ const SliderSection = ({ badgeTitle, items, isActive }: SliderSectionProps) => {
       gsap.fromTo(
         imageRef.current,
         { scale: 1.15, opacity: 0 },
-        { scale: 1, opacity: 1, duration: 0.8, ease: "power2.out" },
+        { scale: 1, opacity: 1, duration: 0.4, ease: "power2.out" },
       );
     }
 
@@ -763,7 +774,7 @@ const SliderSection = ({ badgeTitle, items, isActive }: SliderSectionProps) => {
       gsap.fromTo(
         smallBoxesRef.current.children,
         { x: -20, opacity: 0 },
-        { x: 0, opacity: 1, duration: 0.6, stagger: 0.1, ease: "power2.out" },
+        { x: 0, opacity: 1, duration: 0.3, stagger: 0.05, ease: "power2.out" },
       );
     }
 
@@ -776,8 +787,8 @@ const SliderSection = ({ badgeTitle, items, isActive }: SliderSectionProps) => {
           y: 0,
           opacity: 1,
           scale: 1,
-          duration: 0.7,
-          stagger: 0.08,
+          duration: 0.35,
+          stagger: 0.04,
           ease: "power3.out",
         },
       );
@@ -787,7 +798,7 @@ const SliderSection = ({ badgeTitle, items, isActive }: SliderSectionProps) => {
       gsap.fromTo(
         rightSideRef.current.children,
         { y: 20, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.5, stagger: 0.1, ease: "power2.out" },
+        { y: 0, opacity: 1, duration: 0.25, stagger: 0.05, ease: "power2.out" },
       );
     }
   }, [offset]);
@@ -827,7 +838,16 @@ const SliderSection = ({ badgeTitle, items, isActive }: SliderSectionProps) => {
                       : "lg:w-[110px] lg:h-[140px]"
                   } rounded-2xl lg:rounded-3xl overflow-hidden shadow-sm bg-zinc-100 relative group flex-shrink-0`}
                 >
-                  {person.image ? (
+                  {person.video ? (
+                    <video
+                      src={person.video}
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      className="w-full h-full object-cover rounded-2xl lg:rounded-3xl"
+                    />
+                  ) : person.image ? (
                     <img
                       src={person.image}
                       alt={person.name}
@@ -865,7 +885,16 @@ const SliderSection = ({ badgeTitle, items, isActive }: SliderSectionProps) => {
             ref={boxRef}
             className="order-1 lg:order-2 relative w-full max-w-[420px] md:max-w-[500px] aspect-[550/600] lg:aspect-auto lg:w-[550px] lg:max-w-none lg:h-[600px] lg:shrink-0 rounded-3xl overflow-hidden shadow-sm bg-zinc-100 flex items-center justify-center"
           >
-            {selectedPerson.image ? (
+            {selectedPerson.video ? (
+              <video
+                src={selectedPerson.video}
+                autoPlay
+                muted
+                loop
+                playsInline
+                className="w-full h-full object-cover rounded-3xl"
+              />
+            ) : selectedPerson.image ? (
               <img
                 ref={imageRef}
                 src={selectedPerson.image}
@@ -935,6 +964,7 @@ const About = () => {
             badge: m.badge || (idx === 0 ? "Our founder & managing partner" : "Our partner"),
             name: m.name,
             image: m.image || (idx === 0 ? founderImg : null),
+            video: m.video || null,
             sectionBadge: m.sectionBadge || "",
             paragraphs: m.paragraphs || [],
             imageLeft: m.imageLeft !== undefined ? m.imageLeft : idx === 0,
@@ -969,6 +999,7 @@ const About = () => {
     )
       return;
     isScrollingRef.current = true;
+    setActiveIndex(newIndex);
 
     // We animate all section containers:
     // Sections before/at newIndex get y: "-100%" (or -100% for all sections up to newIndex - 1, and newIndex gets -100%)
@@ -980,12 +1011,11 @@ const About = () => {
       const targetY = idx <= newIndex ? "-100%" : "0%";
       gsap.to(ref, {
         y: targetY,
-        duration: 1.4,
+        duration: 1.0,
         ease: "power3.inOut",
         onComplete: () => {
           if (idx === newIndex || (newIndex === 0 && idx === 1)) {
             isScrollingRef.current = false;
-            setActiveIndex(newIndex);
           }
         },
       });

@@ -8,6 +8,7 @@ import WorkModal, {
 } from "../../../components/WorkModal";
 import SectionHeader from "../../../components/SectionHeader";
 import { apiRequest } from "../../../utils/api";
+import { HOME_ITEM_ANIMATION_DELAY } from "./animationTiming";
 
 interface WorkProps {
   active?: boolean;
@@ -237,6 +238,7 @@ const HomeWork = ({
   const headerBadgeRef = useRef<HTMLDivElement>(null);
   const subtitleRef = useRef<HTMLParagraphElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
+  const hasBeenActiveRef = useRef(false);
 
   // Modal State
   const [selectedWork, setSelectedWork] = useState<WorkItem | null>(null);
@@ -272,6 +274,9 @@ const HomeWork = ({
   }, []);
 
   useLayoutEffect(() => {
+    if (active) hasBeenActiveRef.current = true;
+    if (!active && hasBeenActiveRef.current) return;
+
     const ctx = gsap.context(() => {
       const titleWords = titleRef.current?.querySelectorAll("h1 .word") ?? [];
 
@@ -293,17 +298,19 @@ const HomeWork = ({
 
       if (!active || !fetchDone) return;
 
-      onAnimationStart?.();
-
       const tl = gsap.timeline({
+        delay: HOME_ITEM_ANIMATION_DELAY,
         defaults: { ease: "power3.out" },
+        onStart: () => {
+          onAnimationStart?.();
+        },
         onComplete: () => {
           onAnimationEnd?.();
         },
       });
 
       // 1. blue badge fade in
-      tl.to(headerBadgeRef.current, { opacity: 1, duration: 0.8 })
+      tl.to(headerBadgeRef.current, { opacity: 1, duration: 0.4 })
         // 2. Title word by word entrance
         .to(
           titleWords,
@@ -311,25 +318,25 @@ const HomeWork = ({
             y: 0,
             opacity: 1,
             scale: 1,
-            duration: 1.1,
-            stagger: 0.14,
+            duration: 0.55,
+            stagger: 0.07,
             ease: "power3.out",
           },
-          "-=0.4",
+          "-=0.2",
         )
         // 3. Subtitle entrance
-        .to(subtitleRef.current, { y: 0, opacity: 1, duration: 1.1 }, "-=0.8")
+        .to(subtitleRef.current, { y: 0, opacity: 1, duration: 0.55 }, "-=0.4")
         // 4. Cards staggered entrance from bottom to top starting at the same time as subtitle
         .to(
           cardElements,
           {
             y: 0,
             opacity: 1,
-            duration: 1.0,
-            stagger: 0.12,
+            duration: 0.5,
+            stagger: 0.06,
             ease: "power3.out",
           },
-          "-=0.8",
+          "-=0.4",
         );
     }, section1Ref);
 

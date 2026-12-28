@@ -13,6 +13,7 @@ import {
   X,
   GripVertical,
   RotateCcw,
+  Video,
 } from "lucide-react";
 
 type GroupKey =
@@ -26,6 +27,7 @@ interface TeamPersonItem {
   badge?: string;
   name: string;
   image: string;
+  video?: string;
   sectionBadge?: string;
   paragraphs: string[];
   imageLeft?: boolean;
@@ -67,6 +69,8 @@ const About: React.FC = () => {
   const [founderBullet, setFounderBullet] = useState("");
   const [founderImageUrl, setFounderImageUrl] = useState("");
   const [founderImageFile, setFounderImageFile] = useState<File | null>(null);
+  const [founderVideoUrl, setFounderVideoUrl] = useState("");
+  const [founderVideoFile, setFounderVideoFile] = useState<File | null>(null);
   const [founderParagraphs, setFounderParagraphs] = useState<string[]>([]);
   const [newFounderPara, setNewFounderPara] = useState("");
 
@@ -94,6 +98,8 @@ const About: React.FC = () => {
   const [mSectionBadge, setMSectionBadge] = useState("");
   const [mImageUrl, setMImageUrl] = useState("");
   const [mImageFile, setMImageFile] = useState<File | null>(null);
+  const [mVideoUrl, setMVideoUrl] = useState("");
+  const [mVideoFile, setMVideoFile] = useState<File | null>(null);
   const [mParagraphs, setMParagraphs] = useState<string[]>([]);
   const [newMPara, setNewMPara] = useState("");
   const [mImageLeft, setMImageLeft] = useState(false);
@@ -136,6 +142,7 @@ const About: React.FC = () => {
         setFounderRole(res.companyFounder.role || "");
         setFounderBullet(res.companyFounder.bullet || "");
         setFounderImageUrl(res.companyFounder.image || "");
+        setFounderVideoUrl(res.companyFounder.video || "");
         setFounderParagraphs(res.companyFounder.paragraphs || []);
       }
       setTeam({
@@ -170,9 +177,13 @@ const About: React.FC = () => {
       formData.append("bullet", founderBullet);
       formData.append("paragraphs", JSON.stringify(founderParagraphs));
       formData.append("imageUrl", founderImageUrl);
+      formData.append("videoUrl", founderVideoUrl);
 
       if (founderImageFile) {
         formData.append("image", founderImageFile);
+      }
+      if (founderVideoFile) {
+        formData.append("video", founderVideoFile);
       }
 
       await apiRequest("/about/company", {
@@ -182,6 +193,7 @@ const About: React.FC = () => {
 
       setMessage("Company / HomeAbout.tsx information updated successfully!");
       setFounderImageFile(null);
+      setFounderVideoFile(null);
       fetchAbout();
     } catch (err: any) {
       setError(err.message || "Failed to update company info.");
@@ -201,6 +213,8 @@ const About: React.FC = () => {
       setMSectionBadge(item.sectionBadge || "");
       setMImageUrl(item.image || "");
       setMImageFile(null);
+      setMVideoUrl(item.video || "");
+      setMVideoFile(null);
       setMParagraphs(item.paragraphs || []);
       setMImageLeft(Boolean(item.imageLeft));
     } else {
@@ -210,6 +224,8 @@ const About: React.FC = () => {
       setMSectionBadge("");
       setMImageUrl("");
       setMImageFile(null);
+      setMVideoUrl("");
+      setMVideoFile(null);
       setMParagraphs([]);
       setMImageLeft(false);
     }
@@ -236,6 +252,7 @@ const About: React.FC = () => {
       formData.append("sectionBadge", mSectionBadge);
       formData.append("paragraphs", JSON.stringify(mParagraphs));
       formData.append("imageUrl", mImageUrl);
+      formData.append("videoUrl", mVideoUrl);
 
       if (group === "members") {
         formData.append("badge", mBadge);
@@ -244,6 +261,9 @@ const About: React.FC = () => {
 
       if (mImageFile) {
         formData.append("image", mImageFile);
+      }
+      if (mVideoFile) {
+        formData.append("video", mVideoFile);
       }
 
       if (index >= 0) {
@@ -680,6 +700,63 @@ const About: React.FC = () => {
               </div>
             </div>
 
+            {/* Video upload */}
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-700 mb-1.5 flex items-center gap-2">
+                <Video className="w-3.5 h-3.5 text-blue-600" />
+                <span>Founder Video (Cloudinary High Quality Compression)</span>
+              </label>
+              <div className="flex items-center gap-4">
+                {founderVideoUrl && (
+                  <video
+                    src={founderVideoUrl}
+                    controls
+                    muted
+                    className="w-28 h-16 rounded-xl object-cover border border-zinc-200 bg-black"
+                  />
+                )}
+                <div className="flex-1">
+                  <input
+                    type="file"
+                    accept="video/*"
+                    onChange={(e) => {
+                      if (e.target.files && e.target.files[0]) {
+                        setFounderVideoFile(e.target.files[0]);
+                      }
+                    }}
+                    className="text-xs text-zinc-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+                  />
+                  <p className="text-[10px] text-zinc-400 mt-1">
+                    MP4, WEBM, MOV. Uploaded and compressed to Cloudinary in high resolution.
+                  </p>
+                  {founderVideoFile && (
+                    <div className="mt-2 flex items-center gap-2 text-[10px] text-blue-800 bg-blue-50 border border-blue-200 rounded-lg px-2 py-1">
+                      <span className="truncate max-w-[180px]">{founderVideoFile.name}</span>
+                      <button
+                        type="button"
+                        onClick={() => setFounderVideoFile(null)}
+                        className="text-blue-700 hover:text-red-600 cursor-pointer"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  )}
+                  {founderVideoUrl && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setFounderVideoUrl("");
+                        setFounderVideoFile(null);
+                      }}
+                      className="mt-2 text-[10px] font-semibold text-red-600 hover:text-red-700 cursor-pointer"
+                    >
+                      Remove video
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+
             {/* Paragraphs */}
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-700 mb-1.5">
@@ -838,6 +915,55 @@ const About: React.FC = () => {
                       }}
                       className="text-xs text-zinc-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700"
                     />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-700 mb-1 flex items-center gap-2">
+                      <Video className="w-3.5 h-3.5 text-blue-600" />
+                      <span>Video (Cloudinary High Quality Compression)</span>
+                    </label>
+                    {mVideoUrl && (
+                      <video
+                        src={mVideoUrl}
+                        controls
+                        muted
+                        className="w-28 h-16 rounded-xl object-cover border border-zinc-200 bg-black mb-2"
+                      />
+                    )}
+                    <input
+                      type="file"
+                      accept="video/*"
+                      onChange={(e) => {
+                        if (e.target.files && e.target.files[0]) {
+                          setMVideoFile(e.target.files[0]);
+                        }
+                      }}
+                      className="text-xs text-zinc-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700"
+                    />
+                    {mVideoFile && (
+                      <div className="mt-2 flex items-center gap-2 text-[10px] text-blue-800 bg-blue-50 border border-blue-200 rounded-lg px-2 py-1">
+                        <span className="truncate max-w-[180px]">{mVideoFile.name}</span>
+                        <button
+                          type="button"
+                          onClick={() => setMVideoFile(null)}
+                          className="text-blue-700 hover:text-red-600 cursor-pointer"
+                        >
+                          ×
+                        </button>
+                      </div>
+                    )}
+                    {mVideoUrl && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMVideoUrl("");
+                          setMVideoFile(null);
+                        }}
+                        className="mt-2 text-[10px] font-semibold text-red-600 hover:text-red-700 cursor-pointer"
+                      >
+                        Remove video
+                      </button>
+                    )}
                   </div>
 
                   {/* Paragraphs list */}

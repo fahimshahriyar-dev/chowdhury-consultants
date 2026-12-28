@@ -11,6 +11,7 @@ import PhoneInput, { type Value } from "react-phone-number-input";
 import "react-phone-number-input/style.css";
 import SectionHeader from "../../../components/SectionHeader";
 import { apiRequest } from "../../../utils/api";
+import { HOME_ITEM_ANIMATION_DELAY } from "./animationTiming";
 
 interface CtaProps {
   active?: boolean;
@@ -43,6 +44,7 @@ const Cta = ({
   const titleRef = useRef<HTMLHeadingElement>(null);
   const subtitleRef = useRef<HTMLParagraphElement>(null);
   const formCardRef = useRef<HTMLDivElement>(null);
+  const hasBeenActiveRef = useRef(false);
 
   const [contactType, setContactType] = useState<"phone" | "email">("email");
   const [phone, setPhone] = useState<Value | undefined>();
@@ -105,6 +107,9 @@ const Cta = ({
   };
 
   useLayoutEffect(() => {
+    if (active) hasBeenActiveRef.current = true;
+    if (!active && hasBeenActiveRef.current) return;
+
     const ctx = gsap.context(() => {
       const titleWords = titleRef.current?.querySelectorAll(".word") ?? [];
 
@@ -121,17 +126,19 @@ const Cta = ({
 
       if (!active) return;
 
-      onAnimationStart?.();
-
       const tl = gsap.timeline({
+        delay: HOME_ITEM_ANIMATION_DELAY,
         defaults: { ease: "power3.out" },
+        onStart: () => {
+          onAnimationStart?.();
+        },
         onComplete: () => {
           onAnimationEnd?.();
         },
       });
 
       /// 1. blue badge opacity 0 -> 1
-      tl.to(headerBadgeRef.current, { opacity: 1, duration: 0.8 })
+      tl.to(headerBadgeRef.current, { opacity: 1, duration: 0.4 })
         /// 2. Word reveal (y: 60 -> 0, opacity: 0 -> 1, scale: 1.3 -> 1) word-by-word
         .to(
           titleWords,
@@ -139,16 +146,16 @@ const Cta = ({
             y: 0,
             opacity: 1,
             scale: 1,
-            duration: 1.1,
-            stagger: 0.14,
+            duration: 0.55,
+            stagger: 0.07,
             ease: "power3.out",
           },
-          "-=0.4",
+          "-=0.2",
         )
         /// 3. Subtitle animation
-        .to(subtitleRef.current, { y: 0, opacity: 1, duration: 1.1 }, "-=0.8")
+        .to(subtitleRef.current, { y: 0, opacity: 1, duration: 0.55 }, "-=0.4")
         /// 4. Form card slides up softly
-        .to(formCardRef.current, { y: 0, opacity: 1, duration: 1.2 }, "-=0.8");
+        .to(formCardRef.current, { y: 0, opacity: 1, duration: 0.6 }, "-=0.4");
     }, containerRef);
 
     return () => ctx.revert();

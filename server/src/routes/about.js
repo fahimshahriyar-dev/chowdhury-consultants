@@ -2,7 +2,10 @@ import express from "express";
 import multer from "multer";
 import About from "../models/About.js";
 import { authenticateToken } from "../middleware/auth.js";
-import { uploadToCloudinary } from "../config/cloudinary.js";
+import {
+  uploadToCloudinary,
+  uploadVideoToCloudinary,
+} from "../config/cloudinary.js";
 import {
   defaultCompanyFounder,
   defaultTeam,
@@ -11,8 +14,29 @@ import {
 const router = express.Router();
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 10 * 1024 * 1024 },
+  limits: { fileSize: 100 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    if (file.fieldname === "video") {
+      if (file.mimetype.startsWith("video/")) return cb(null, true);
+      return cb(new Error("Only video files are allowed for the video field."));
+    }
+    if (file.fieldname === "image") {
+      if (file.mimetype.startsWith("image/")) return cb(null, true);
+      return cb(new Error("Only image files are allowed for the image field."));
+    }
+    cb(new Error("Unexpected file field."));
+  },
 });
+
+const mediaUpload = upload.fields([
+  { name: "image", maxCount: 1 },
+  { name: "video", maxCount: 1 },
+]);
+
+const getMediaFile = (req, field) => {
+  const files = req.files;
+  return files && files[field] && files[field][0] ? files[field][0] : null;
+};
 
 // Slider groups on About.tsx -> About model field names
 const TEAM_GROUPS = {
@@ -130,7 +154,7 @@ router.get("/", async (req, res) => {
 router.put(
   "/company",
   authenticateToken,
-  upload.single("image"),
+  mediaUpload,
   async (req, res) => {
     try {
       const about = await seedDefaultAbout();
@@ -146,11 +170,20 @@ router.put(
           : JSON.parse(paragraphs);
       }
 
-      if (req.file) {
-        const uploadRes = await uploadToCloudinary(req.file.buffer, "about");
+      const imageFile = getMediaFile(req, "image");
+      if (imageFile) {
+        const uploadRes = await uploadToCloudinary(imageFile.buffer, "about");
         about.companyFounder.image = uploadRes.secure_url;
       } else if (req.body.imageUrl !== undefined) {
         about.companyFounder.image = req.body.imageUrl;
+      }
+
+      const videoFile = getMediaFile(req, "video");
+      if (videoFile) {
+        const uploadRes = await uploadVideoToCloudinary(videoFile.buffer, "about");
+        about.companyFounder.video = uploadRes.secure_url;
+      } else if (req.body.videoUrl !== undefined) {
+        about.companyFounder.video = req.body.videoUrl;
       }
 
       await about.save();
@@ -186,16 +219,24 @@ router.put(
 router.post(
   "/members/add",
   authenticateToken,
-  upload.single("image"),
+  mediaUpload,
   async (req, res) => {
     try {
       const about = await seedDefaultAbout();
       const { name, badge, sectionBadge, paragraphs, imageLeft } = req.body;
 
       let imageUrl = req.body.imageUrl || "";
-      if (req.file) {
-        const uploadRes = await uploadToCloudinary(req.file.buffer, "team_members");
+      const imageFile = getMediaFile(req, "image");
+      if (imageFile) {
+        const uploadRes = await uploadToCloudinary(imageFile.buffer, "team_members");
         imageUrl = uploadRes.secure_url;
+      }
+
+      let videoUrl = req.body.videoUrl || "";
+      const videoFile = getMediaFile(req, "video");
+      if (videoFile) {
+        const uploadRes = await uploadVideoToCloudinary(videoFile.buffer, "team_members");
+        videoUrl = uploadRes.secure_url;
       }
 
       const parsedParagraphs = paragraphs
@@ -209,6 +250,7 @@ router.post(
         badge: badge || "Partner",
         sectionBadge: sectionBadge || "",
         image: imageUrl,
+        video: videoUrl,
         paragraphs: parsedParagraphs,
         imageLeft: Boolean(imageLeft),
       });
@@ -226,7 +268,7 @@ router.post(
 router.put(
   "/members/:index",
   authenticateToken,
-  upload.single("image"),
+  mediaUpload,
   async (req, res) => {
     try {
       const about = await seedDefaultAbout();
@@ -251,11 +293,20 @@ router.put(
           : JSON.parse(paragraphs);
       }
 
-      if (req.file) {
-        const uploadRes = await uploadToCloudinary(req.file.buffer, "team_members");
+      const imageFile = getMediaFile(req, "image");
+      if (imageFile) {
+        const uploadRes = await uploadToCloudinary(imageFile.buffer, "team_members");
         about.members[index].image = uploadRes.secure_url;
       } else if (req.body.imageUrl !== undefined) {
         about.members[index].image = req.body.imageUrl;
+      }
+
+      const videoFile = getMediaFile(req, "video");
+      if (videoFile) {
+        const uploadRes = await uploadVideoToCloudinary(videoFile.buffer, "team_members");
+        about.members[index].video = uploadRes.secure_url;
+      } else if (req.body.videoUrl !== undefined) {
+        about.members[index].video = req.body.videoUrl;
       }
 
       await about.save();
@@ -294,7 +345,7 @@ router.delete("/members/:index", authenticateToken, async (req, res) => {
 router.post(
   "/team/:group",
   authenticateToken,
-  upload.single("image"),
+  mediaUpload,
   async (req, res) => {
     try {
       const key = getGroupKey(req.params.group);
@@ -309,15 +360,24 @@ router.post(
       }
 
       let imageUrl = req.body.imageUrl || "";
-      if (req.file) {
-        const uploadRes = await uploadToCloudinary(req.file.buffer, "team_members");
+      const imageFile = getMediaFile(req, "image");
+      if (imageFile) {
+        const uploadRes = await uploadToCloudinary(imageFile.buffer, "team_members");
         imageUrl = uploadRes.secure_url;
+      }
+
+      let videoUrl = req.body.videoUrl || "";
+      const videoFile = getMediaFile(req, "video");
+      if (videoFile) {
+        const uploadRes = await uploadVideoToCloudinary(videoFile.buffer, "team_members");
+        videoUrl = uploadRes.secure_url;
       }
 
       about[key].push({
         name: name.trim(),
         sectionBadge: sectionBadge || "",
         image: imageUrl,
+        video: videoUrl,
         paragraphs: parseParagraphs(paragraphs),
       });
 
@@ -334,7 +394,7 @@ router.post(
 router.put(
   "/team/:group/:index",
   authenticateToken,
-  upload.single("image"),
+  mediaUpload,
   async (req, res) => {
     try {
       const key = getGroupKey(req.params.group);
@@ -359,11 +419,20 @@ router.put(
         about[key][index].paragraphs = parseParagraphs(paragraphs);
       }
 
-      if (req.file) {
-        const uploadRes = await uploadToCloudinary(req.file.buffer, "team_members");
+      const imageFile = getMediaFile(req, "image");
+      if (imageFile) {
+        const uploadRes = await uploadToCloudinary(imageFile.buffer, "team_members");
         about[key][index].image = uploadRes.secure_url;
       } else if (req.body.imageUrl !== undefined) {
         about[key][index].image = req.body.imageUrl;
+      }
+
+      const videoFile = getMediaFile(req, "video");
+      if (videoFile) {
+        const uploadRes = await uploadVideoToCloudinary(videoFile.buffer, "team_members");
+        about[key][index].video = uploadRes.secure_url;
+      } else if (req.body.videoUrl !== undefined) {
+        about[key][index].video = req.body.videoUrl;
       }
 
       await about.save();
@@ -483,6 +552,7 @@ router.get("/trash", authenticateToken, async (req, res) => {
             badge: person.badge || "",
             sectionBadge: person.sectionBadge || "",
             image: person.image || "",
+            video: person.video || "",
             deletedAt: person.deletedAt,
           });
         }

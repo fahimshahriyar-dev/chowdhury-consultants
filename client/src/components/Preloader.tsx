@@ -48,23 +48,23 @@ const Preloader = ({ onSlideUp, onComplete }: PreloaderProps) => {
       });
 
       // 1. Brief pause to ensure clean rendering on load
-      tl.to({}, { duration: 0.2 });
+      tl.to({}, { duration: 0.1 });
 
       // 2. Horizontal reveal: text reveals horizontally from left to right (runs ONCE)
       tl.to(textWrapper, {
         clipPath: "inset(0% 0% 0% 0%)",
         WebkitClipPath: "inset(0% 0% 0% 0%)",
-        duration: 1.4,
+        duration: 0.7,
         ease: "power2.inOut",
       });
 
       // 3. Elegant hold to admire the complete brand name
-      tl.to({}, { duration: 0.4 });
+      tl.to({}, { duration: 0.2 });
 
       // 4. White page layer automatically slides up to reveal hero section
       tl.to(overlay, {
         yPercent: -100,
-        duration: 1.2,
+        duration: 0.6,
         ease: "power4.inOut",
         onStart: () => {
           onSlideUpRef.current?.();

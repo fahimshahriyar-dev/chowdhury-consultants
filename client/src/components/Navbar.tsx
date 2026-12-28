@@ -58,7 +58,7 @@ const Navbar = ({}: NavbarProps) => {
     gsap.fromTo(
       navRef.current,
       { y: -80, opacity: 0 },
-      { y: 0, opacity: 1, duration: 1.0, ease: "power4.out" },
+      { y: 0, opacity: 1, duration: 0.5, ease: "power4.out" },
     );
   }, []);
 

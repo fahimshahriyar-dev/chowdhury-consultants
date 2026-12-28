@@ -130,7 +130,7 @@ const SectionHeader = forwardRef<HTMLDivElement, SectionHeaderProps>(
 
       // 1. Bullet badge fade in
       if (badgeEl) {
-        tl.to(badgeEl, { opacity: 1, duration: 0.8 });
+        tl.to(badgeEl, { opacity: 1, duration: 0.4 });
       }
 
       // 2. Title word by word entrance (with scale 1.3 -> 1)
@@ -141,11 +141,11 @@ const SectionHeader = forwardRef<HTMLDivElement, SectionHeaderProps>(
             y: 0,
             opacity: 1,
             scale: 1,
-            duration: 1.1,
-            stagger: 0.14,
+            duration: 0.55,
+            stagger: 0.07,
             ease: "power3.out",
           },
-          badgeEl ? "-=0.4" : "0",
+          badgeEl ? "-=0.2" : "0",
         );
       } else if (titleEl) {
         tl.to(
@@ -153,10 +153,10 @@ const SectionHeader = forwardRef<HTMLDivElement, SectionHeaderProps>(
           {
             y: 0,
             opacity: 1,
-            duration: 1.1,
+            duration: 0.55,
             ease: "power3.out",
           },
-          badgeEl ? "-=0.4" : "0",
+          badgeEl ? "-=0.2" : "0",
         );
       }
 
@@ -167,10 +167,10 @@ const SectionHeader = forwardRef<HTMLDivElement, SectionHeaderProps>(
           {
             y: 0,
             opacity: 1,
-            duration: 1.1,
+            duration: 0.55,
             ease: "power3.out",
           },
-          "-=0.8",
+          "-=0.4",
         );
       }
 

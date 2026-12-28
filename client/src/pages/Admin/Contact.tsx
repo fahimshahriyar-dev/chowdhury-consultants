@@ -13,6 +13,7 @@ import {
   Loader2,
   X,
   Navigation,
+  Video,
 } from "lucide-react";
 
 interface ContactData {
@@ -22,6 +23,7 @@ interface ContactData {
   facebookUrl: string;
   whatsappUrl: string;
   buildingImage: string;
+  buildingVideo?: string;
   findUsAddress: string;
 }
 
@@ -45,6 +47,8 @@ const Contact: React.FC = () => {
 
   const [buildingImage, setBuildingImage] = useState("");
   const [buildingImageFile, setBuildingImageFile] = useState<File | null>(null);
+  const [buildingVideo, setBuildingVideo] = useState("");
+  const [buildingVideoFile, setBuildingVideoFile] = useState<File | null>(null);
 
   // Dedicated single address for Find Us (Hero.tsx findus link)
   const [findUsAddress, setFindUsAddress] = useState("");
@@ -61,6 +65,7 @@ const Contact: React.FC = () => {
       setFacebookUrl(data.facebookUrl || "");
       setWhatsappUrl(data.whatsappUrl || "");
       setBuildingImage(data.buildingImage || "");
+      setBuildingVideo(data.buildingVideo || "");
       setFindUsAddress(data.findUsAddress || "");
     } catch (err: any) {
       setError("Failed to load contact information.");
@@ -87,9 +92,13 @@ const Contact: React.FC = () => {
       formData.append("facebookUrl", facebookUrl);
       formData.append("whatsappUrl", whatsappUrl);
       formData.append("imageUrl", buildingImage);
+      formData.append("videoUrl", buildingVideo);
 
       if (buildingImageFile) {
         formData.append("buildingImage", buildingImageFile);
+      }
+      if (buildingVideoFile) {
+        formData.append("buildingVideo", buildingVideoFile);
       }
 
       const res = await apiRequest("/contact", {
@@ -97,9 +106,11 @@ const Contact: React.FC = () => {
         body: formData,
       });
 
-      setMessage("Contact details, social links, and building image updated successfully!");
-      setBuildingImage(res.buildingImage);
+      setMessage("Contact details, social links, and building media updated successfully!");
+      setBuildingImage(res.buildingImage || "");
+      setBuildingVideo(res.buildingVideo || "");
       setBuildingImageFile(null);
+      setBuildingVideoFile(null);
     } catch (err: any) {
       setError(err.message || "Failed to update contact information.");
     } finally {
@@ -375,6 +386,63 @@ const Contact: React.FC = () => {
                     <p className="text-[10px] text-zinc-400 mt-1">
                       Updates the company building photograph rendered on the footer.
                     </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Building Video */}
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-700 mb-1.5 flex items-center gap-2">
+                  <Video className="w-4 h-4 text-zinc-400" />
+                  <span>Company Building Video (High Quality Cloudinary Auto-Compression)</span>
+                </label>
+                <div className="flex items-center gap-4">
+                  {buildingVideo && (
+                    <video
+                      src={buildingVideo}
+                      controls
+                      muted
+                      className="w-20 h-24 rounded-xl object-cover border border-zinc-200 bg-black"
+                    />
+                  )}
+                  <div className="flex-1">
+                    <input
+                      type="file"
+                      accept="video/*"
+                      onChange={(e) => {
+                        if (e.target.files && e.target.files[0]) {
+                          setBuildingVideoFile(e.target.files[0]);
+                        }
+                      }}
+                      className="text-xs text-zinc-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700"
+                    />
+                    <p className="text-[10px] text-zinc-400 mt-1">
+                      MP4, WEBM, MOV. Shown on the footer instead of the photo when uploaded.
+                    </p>
+                    {buildingVideoFile && (
+                      <div className="mt-2 flex items-center gap-2 text-[10px] text-blue-800 bg-blue-50 border border-blue-200 rounded-lg px-2 py-1">
+                        <span className="truncate max-w-[180px]">{buildingVideoFile.name}</span>
+                        <button
+                          type="button"
+                          onClick={() => setBuildingVideoFile(null)}
+                          className="text-blue-700 hover:text-red-600 cursor-pointer"
+                        >
+                          ×
+                        </button>
+                      </div>
+                    )}
+                    {buildingVideo && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setBuildingVideo("");
+                          setBuildingVideoFile(null);
+                        }}
+                        className="mt-2 text-[10px] font-semibold text-red-600 hover:text-red-700 cursor-pointer"
+                      >
+                        Remove video
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>
